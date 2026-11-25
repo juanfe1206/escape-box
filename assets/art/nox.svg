@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 280" width="280" height="280" role="img" aria-label="Nox, a shy fluffy moon creature">
+  <defs>
+    <radialGradient id="nox-fluff" cx="0.42" cy="0.34" r="0.8">
+      <stop offset="0" stop-color="#4a3fae"/>
+      <stop offset="0.6" stop-color="#2b2470"/>
+      <stop offset="1" stop-color="#1c1550"/>
+    </radialGradient>
+    <linearGradient id="nox-crescent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff0c0"/>
+      <stop offset="1" stop-color="#f9c74f"/>
+    </linearGradient>
+  </defs>
+
+  <!-- soft glow -->
+  <circle cx="140" cy="150" r="128" fill="#3a2b8f" opacity="0.22"/>
+
+  <!-- fluffy body: scalloped circle -->
+  <path d="M140 62 A30 30 0 0 1 184 73.8 A30 30 0 0 1 216.2 106 A30 30 0 0 1 228 150 A30 30 0 0 1 216.2 194 A30 30 0 0 1 184 226.2 A30 30 0 0 1 140 238 A30 30 0 0 1 96 226.2 A30 30 0 0 1 63.8 194 A30 30 0 0 1 52 150 A30 30 0 0 1 63.8 106 A30 30 0 0 1 96 73.8 A30 30 0 0 1 140 62 Z" fill="url(#nox-fluff)"/>
+  <!-- inner soft belly -->
+  <ellipse cx="140" cy="176" rx="58" ry="46" fill="#4a3fae" opacity="0.35"/>
+
+  <!-- little hands hugging a tiny star -->
+  <ellipse cx="98" cy="212" rx="19" ry="16" fill="#2b2470"/>
+  <ellipse cx="182" cy="212" rx="19" ry="16" fill="#2b2470"/>
+  <path d="M140 194 C 141.5 201 146 205 153 206.5 C 146 208 141.5 212 140 219 C 138.5 212 134 208 127 206.5 C 134 205 138.5 201 140 194 Z" fill="url(#nox-crescent)"/>
+
+  <!-- gold crescent emblem on the head -->
+  <path d="M152 84 A 22 22 0 1 1 130 66 A 17 17 0 0 0 152 84 Z" fill="url(#nox-crescent)" opacity="0.9"/>
+
+  <!-- face -->
+  <g>
+    <!-- big shy eyes, glancing to the side -->
+    <ellipse cx="114" cy="140" rx="12" ry="14" fill="#14103e"/>
+    <ellipse cx="166" cy="140" rx="12" ry="14" fill="#14103e"/>
+    <circle cx="110" cy="135" r="4.4" fill="#ffffff"/>
+    <circle cx="162" cy="135" r="4.4" fill="#ffffff"/>
+    <circle cx="118" cy="146" r="2.2" fill="#8e7fe0" opacity="0.8"/>
+    <circle cx="170" cy="146" r="2.2" fill="#8e7fe0" opacity="0.8"/>
+    <!-- shy brows -->
+    <path d="M102 118 Q114 112 126 117" stroke="#8e7fe0" stroke-width="4" stroke-linecap="round" fill="none" opacity="0.7"/>
+    <path d="M154 117 Q166 112 178 118" stroke="#8e7fe0" stroke-width="4" stroke-linecap="round" fill="none" opacity="0.7"/>
+    <!-- blush -->
+    <ellipse cx="94" cy="160" rx="11" ry="7" fill="#f472a6" opacity="0.5"/>
+    <ellipse cx="186" cy="160" rx="11" ry="7" fill="#f472a6" opacity="0.5"/>
+    <!-- shy little smile -->
+    <path d="M130 166 Q140 174 150 166" stroke="#14103e" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+  </g>
+
+  <!-- star freckles -->
+  <g fill="#f9c74f" opacity="0.85">
+    <path d="M92 96 C 92.7 99 94.5 100.8 97.5 101.5 C 94.5 102.2 92.7 104 92 107 C 91.3 104 89.5 102.2 86.5 101.5 C 89.5 100.8 91.3 99 92 96 Z"/>
+    <path d="M196 118 C 196.6 120.6 198.1 122.1 200.7 122.7 C 198.1 123.3 196.6 124.8 196 127.4 C 195.4 124.8 193.9 123.3 191.3 122.7 C 193.9 122.1 195.4 120.6 196 118 Z"/>
+    <path d="M76 142 C 76.5 144.2 77.8 145.5 80 146 C 77.8 146.5 76.5 147.8 76 150 C 75.5 147.8 74.2 146.5 72 146 C 74.2 145.5 75.5 144.2 76 142 Z"/>
+  </g>
+</svg>

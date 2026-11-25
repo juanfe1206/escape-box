@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 280" width="280" height="280" role="img" aria-label="Teal planet with craters">
+  <defs>
+    <radialGradient id="tealp-sphere" cx="0.35" cy="0.3" r="0.85">
+      <stop offset="0" stop-color="#8ef4ea"/>
+      <stop offset="0.55" stop-color="#5ce1d6"/>
+      <stop offset="1" stop-color="#1d8b84"/>
+    </radialGradient>
+    <radialGradient id="tealp-glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#5ce1d6" stop-opacity="0.3"/>
+      <stop offset="1" stop-color="#5ce1d6" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <circle cx="140" cy="140" r="132" fill="url(#tealp-glow)"/>
+  <circle cx="140" cy="140" r="104" fill="url(#tealp-sphere)"/>
+
+  <!-- craters: darker floor, light rim -->
+  <g>
+    <g>
+      <circle cx="102" cy="106" r="24" fill="#2fb3ab" opacity="0.7"/>
+      <circle cx="102" cy="106" r="24" fill="none" stroke="#a9f7ee" stroke-width="4" opacity="0.55"/>
+    </g>
+    <g>
+      <circle cx="178" cy="86" r="14" fill="#2fb3ab" opacity="0.7"/>
+      <circle cx="178" cy="86" r="14" fill="none" stroke="#a9f7ee" stroke-width="3.5" opacity="0.55"/>
+    </g>
+    <g>
+      <circle cx="196" cy="158" r="20" fill="#2fb3ab" opacity="0.7"/>
+      <circle cx="196" cy="158" r="20" fill="none" stroke="#a9f7ee" stroke-width="4" opacity="0.55"/>
+    </g>
+    <g>
+      <circle cx="112" cy="184" r="16" fill="#2fb3ab" opacity="0.7"/>
+      <circle cx="112" cy="184" r="16" fill="none" stroke="#a9f7ee" stroke-width="3.5" opacity="0.55"/>
+    </g>
+    <g>
+      <circle cx="88" cy="146" r="8" fill="#2fb3ab" opacity="0.7"/>
+      <circle cx="88" cy="146" r="8" fill="none" stroke="#a9f7ee" stroke-width="2.5" opacity="0.55"/>
+    </g>
+    <g>
+      <circle cx="152" cy="212" r="9" fill="#2fb3ab" opacity="0.7"/>
+      <circle cx="152" cy="212" r="9" fill="none" stroke="#a9f7ee" stroke-width="2.5" opacity="0.55"/>
+    </g>
+    <g>
+      <circle cx="212" cy="112" r="7" fill="#2fb3ab" opacity="0.7"/>
+      <circle cx="212" cy="112" r="7" fill="none" stroke="#a9f7ee" stroke-width="2.5" opacity="0.55"/>
+    </g>
+  </g>
+
+  <!-- terminator shadow -->
+  <path d="M140 36 A104 104 0 0 1 140 244 A124 124 0 0 0 140 36 Z" fill="#116b66" opacity="0.3"/>
+  <!-- highlight -->
+  <ellipse cx="102" cy="96" rx="44" ry="34" fill="#ffffff" opacity="0.18" transform="rotate(-22 102 96)"/>
+</svg>

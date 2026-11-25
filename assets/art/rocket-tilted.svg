@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" width="300" height="300" role="img" aria-label="Tilted rocket flying with flame">
+  <defs>
+    <linearGradient id="tilt-body" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.55" stop-color="#f6f3ff"/>
+      <stop offset="1" stop-color="#d9d2f2"/>
+    </linearGradient>
+    <linearGradient id="tilt-nose" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff9ec4"/>
+      <stop offset="1" stop-color="#e2588f"/>
+    </linearGradient>
+    <linearGradient id="tilt-fin-pink" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff9ec4"/>
+      <stop offset="1" stop-color="#d94f8a"/>
+    </linearGradient>
+    <linearGradient id="tilt-fin-gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffe08a"/>
+      <stop offset="1" stop-color="#e0a63a"/>
+    </linearGradient>
+    <linearGradient id="tilt-window" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8ef4ea"/>
+      <stop offset="1" stop-color="#2fb3ab"/>
+    </linearGradient>
+    <linearGradient id="tilt-flame-out" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f9c74f"/>
+      <stop offset="1" stop-color="#f9c74f" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="tilt-flame-mid" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe9a8"/>
+      <stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="tilt-glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#f9c74f" stop-opacity="0.32"/>
+      <stop offset="1" stop-color="#f9c74f" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- speed streaks -->
+  <g stroke="#8e7fe0" stroke-linecap="round" opacity="0.5">
+    <path d="M22 246 L86 212" stroke-width="6"/>
+    <path d="M14 190 L64 166" stroke-width="4"/>
+    <path d="M52 272 L104 246" stroke-width="3"/>
+  </g>
+
+  <g transform="rotate(32 150 150)">
+    <g transform="translate(51.6 4) scale(0.82)">
+      <!-- engine glow -->
+      <ellipse cx="120" cy="292" rx="58" ry="46" fill="url(#tilt-glow)"/>
+
+      <!-- flame (flickers via art/motion.css .flame) -->
+      <g id="flame" class="flame">
+        <path d="M92 246 C 86 300 102 328 120 340 C 138 328 154 300 148 246 Z" fill="url(#tilt-flame-out)"/>
+        <path d="M104 246 C 100 292 110 314 120 326 C 130 314 140 292 136 246 Z" fill="url(#tilt-flame-mid)"/>
+        <path d="M112 246 C 110 282 115 300 120 312 C 125 300 130 282 128 246 Z" fill="#ffffff"/>
+      </g>
+
+      <!-- fins -->
+      <path d="M84 186 C 62 212 42 238 30 262 C 56 258 80 244 98 222 Z" fill="url(#tilt-fin-pink)"/>
+      <path d="M156 186 C 178 212 198 238 210 262 C 184 258 160 244 142 222 Z" fill="url(#tilt-fin-gold)"/>
+
+      <!-- engine bell -->
+      <path d="M98 234 L142 234 L150 262 Q150 270 141 270 L99 270 Q90 270 90 262 Z" fill="url(#tilt-fin-gold)"/>
+
+      <!-- body -->
+      <path d="M120 26 C 92 78 76 136 76 198 L76 236 Q76 250 90 250 L150 250 Q164 250 164 236 L164 198 C164 136 148 78 120 26 Z" fill="url(#tilt-body)"/>
+      <path d="M120 26 C 148 78 164 136 164 198 L164 236 Q164 250 150 250 L128 250 L128 26 Z" fill="#c9c0ea" opacity="0.32"/>
+
+      <!-- nose cap -->
+      <path d="M120 26 C 106 56 96 84 91 112 L149 112 C 144 84 134 56 120 26 Z" fill="url(#tilt-nose)"/>
+      <rect x="87" y="112" width="66" height="14" rx="7" fill="url(#tilt-fin-gold)"/>
+
+      <!-- window -->
+      <circle cx="120" cy="164" r="30" fill="#241463"/>
+      <circle cx="120" cy="164" r="23" fill="url(#tilt-window)"/>
+      <circle cx="110" cy="155" r="6.5" fill="#ffffff" opacity="0.9"/>
+
+      <!-- stripe -->
+      <rect x="82" y="212" width="76" height="11" rx="5.5" fill="url(#tilt-fin-gold)"/>
+      <circle cx="92" cy="198" r="3.4" fill="#c9bde8"/>
+      <circle cx="148" cy="198" r="3.4" fill="#c9bde8"/>
+    </g>
+  </g>
+
+  <!-- sparkles -->
+  <path d="M246 74 C 248 85 254 91 265 93 C 254 95 248 101 246 112 C 244 101 238 95 227 93 C 238 91 244 85 246 74 Z" fill="#ffffff" opacity="0.85"/>
+  <path d="M262 168 C 263 173 266 176 271 177 C 266 178 263 181 262 186 C 261 181 258 178 253 177 C 258 176 261 173 262 168 Z" fill="#5ce1d6" opacity="0.8"/>
+</svg>

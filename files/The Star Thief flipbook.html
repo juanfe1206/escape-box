@@ -1,0 +1,1243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Star Thief</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:ital,wght@0,500;0,700;0,800;1,500&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0E1A3D;--navy2:#1E2D66;--gold:#F2C14E;--gold-d:#B9861F;--cream:#FFF8E7;--ink:#24304F;--muted:#7C8197;
+ --body:'Nunito','Trebuchet MS','Segoe UI',system-ui,sans-serif;--display:'Baloo 2','Trebuchet MS','Segoe UI',system-ui,sans-serif}
+*{box-sizing:border-box}
+html{background:#050a1d}
+html,body{margin:0;height:100%}
+body{background:#050a1d;font-family:var(--body);color:var(--ink);overflow:hidden;-webkit-tap-highlight-color:transparent}
+#bg{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 50% 35%,#1c2a5c 0%,#0b1433 58%,#050a1d 100%)}
+#sky{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+#sky i{position:absolute;border-radius:50%;background:#fff8e0;opacity:.3;animation:tw var(--d) ease-in-out var(--dl) infinite}
+@keyframes tw{0%,100%{opacity:.18}50%{opacity:.9}}
+@media (prefers-reduced-motion:reduce){#sky i{animation:none}}
+#stage{position:fixed;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:12px 16px}
+#bookbox{position:relative;flex:none;z-index:1}
+#book{position:absolute;left:0;top:0;transform-origin:0 0}
+#book3d{position:relative;height:var(--ph);perspective:3600px;transition:transform .6s ease}
+#pshadow{position:absolute;top:0;height:var(--ph);border-radius:6px;box-shadow:0 10px 28px rgba(0,0,0,.38);pointer-events:none}
+.leaf{position:absolute;top:0;width:var(--pw);height:var(--ph);transform-style:preserve-3d;transform-origin:left center;--dur:800ms;transition:transform var(--dur) cubic-bezier(.45,.05,.25,1),opacity .15s}
+.leaf.off{display:none}
+.leaf.turning{will-change:transform}
+.spread .leaf{left:var(--pw)}
+.single .leaf{left:0}
+.leaf.flipped{transform:rotateY(-180deg)}
+.single .leaf.flipped{opacity:0;transition:transform var(--dur) cubic-bezier(.45,.05,.25,1),opacity .15s calc(var(--dur) - 150ms)}
+.notrans .leaf,.notrans#book3d{transition:none!important}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;border-radius:4px 10px 10px 4px}
+.face::before{content:"";position:absolute;inset:0;z-index:6;pointer-events:none;opacity:0;background:linear-gradient(90deg,rgba(20,15,5,.28),rgba(20,15,5,0) 70%)}
+.face.back::before{background:linear-gradient(270deg,rgba(20,15,5,.28),rgba(20,15,5,0) 70%)}
+.leaf.turning .face::before{animation:shade var(--dur) ease-in-out}
+@keyframes shade{0%,100%{opacity:0}50%{opacity:1}}
+.face.back{transform:rotateY(180deg);border-radius:10px 4px 4px 10px}
+.face::after{content:"";position:absolute;top:0;bottom:0;width:36px;pointer-events:none;z-index:5}
+.face.front::after{left:0;background:linear-gradient(90deg,rgba(60,40,10,.20),rgba(60,40,10,0))}
+.face.back::after{right:0;background:linear-gradient(270deg,rgba(60,40,10,.20),rgba(60,40,10,0))}
+.face.paper{background:#F5EBD3}
+
+/* nav */
+#nav{position:relative;z-index:5;display:flex;align-items:center;gap:16px;flex:none}
+#nav button{width:52px;height:52px;border-radius:50%;border:2px solid var(--gold);background:var(--navy2);color:var(--gold);cursor:pointer;display:grid;place-items:center;box-shadow:0 4px 14px rgba(0,0,0,.35);transition:transform .15s,background .15s}
+#nav button:hover:not(:disabled){background:#2a3c82;transform:scale(1.06)}
+#nav button:disabled{opacity:.3;cursor:default}
+#nav button svg{width:24px;height:24px}
+#counter{min-width:150px;text-align:center;color:#F6E7BF;font:700 15px var(--body);letter-spacing:.03em}
+
+/* pages */
+.page{position:absolute;inset:0;background:var(--cream);overflow:hidden}
+.page.story{padding:var(--pt) var(--px) 0;background:radial-gradient(ellipse at 50% 40%,#FFFBF0 0%,#FFF6E0 70%,#F8EBCB 100%)}
+.content{height:calc(var(--ph) - var(--pt) - 64px);overflow:hidden;display:flow-root}
+.foot{position:absolute;left:0;right:0;bottom:24px;text-align:center;font:600 15px var(--display);color:var(--gold-d)}
+.corner{position:absolute;bottom:12px;width:56px;height:47px;opacity:.95}
+.corner.l{left:14px}.corner.r{right:14px}
+.tiny{position:absolute;top:14px;width:18px;height:18px;opacity:.7}
+.tiny.l{left:20px}.tiny.r{right:20px}
+
+.content p{font-size:17.5px;line-height:1.37;margin:0 0 .26em;text-wrap:pretty}
+.content em{font-style:italic}
+.chap{display:flex;align-items:center;justify-content:center;gap:12px;margin:0 0 12px;padding-bottom:9px;border-bottom:3px solid var(--gold)}
+.chap .vig{width:54px;height:45px;flex:none}
+.chap-num{font:800 13px var(--body);letter-spacing:.22em;text-transform:uppercase;color:var(--gold-d)}
+.chap-title{font:800 27px/1.05 var(--display);color:var(--navy2);margin:1px 0 0}
+.brk{text-align:center;color:var(--gold-d);font-size:16px!important;line-height:1!important;letter-spacing:.6em;margin:.1em 0 .45em!important;padding-left:.6em}
+.content>.brk:first-child{display:none}
+.dropcap{display:flow-root}
+.dropcap::first-letter{float:left;font:800 2.9em/1 var(--display);color:var(--gold);background:var(--navy2);border-radius:12px;padding:.1em .17em 0;margin:.12em .14em 0 0}
+.sect{font:800 14px var(--body);letter-spacing:.16em;text-transform:uppercase;color:var(--gold-d);text-align:center;margin:2px 0 14px}
+.sect::before,.sect::after{content:"\2605";color:var(--gold);margin:0 .6em;font-size:12px}
+.sfx{text-align:center;font:600 21px/1.3 var(--display)!important;color:var(--navy2);letter-spacing:.08em}
+.sfx em{font-style:normal}
+.letter{position:relative;background:#FFFEF8;background-image:linear-gradient(90deg,transparent 22px,rgba(232,96,76,.25) 22px,rgba(232,96,76,.25) 23.5px,transparent 23.5px);border:1px solid #EADFC0;border-radius:6px;padding:14px 16px 4px 36px;margin:8px 4px 12px;box-shadow:0 3px 10px rgba(80,60,20,.12);transform:rotate(-.5deg)}
+.letter::before{content:"";position:absolute;top:-9px;left:50%;width:80px;height:18px;margin-left:-40px;background:rgba(242,193,78,.55);transform:rotate(2deg);border-radius:2px}
+.letter.cont::before{display:none}
+.letter p{font-size:17px!important;line-height:1.42!important;font-style:italic;margin:0 0 .4em!important;color:#33406A}
+.msg{border:2.5px solid var(--gold);border-radius:14px;background:#EEF2FC;padding:10px 16px 4px;margin:6px 0 12px;text-align:center;box-shadow:inset 0 0 0 4px #fff}
+.msg p{font-size:17.5px!important;line-height:1.7!important}
+.msg .blank{min-width:3.6em}
+.mission{position:relative;background:linear-gradient(135deg,#FFD978,#F0AE36);color:var(--navy);border-radius:16px;padding:10px 16px 10px 60px;margin:10px 0 10px;font:700 17px/1.38 var(--body);box-shadow:0 3px 0 #C98F22,0 8px 18px rgba(120,80,0,.18)}
+.mission .mstar{position:absolute;left:12px;top:50%;width:40px;height:40px;margin-top:-20px;filter:drop-shadow(0 1px 0 rgba(0,0,0,.15))}
+.mission .mlabel{display:block;font:800 20px/1.1 var(--display);letter-spacing:.02em;margin-bottom:2px}
+.note{font-size:14px!important;line-height:1.38!important;color:var(--muted);font-style:italic;border-left:3px solid #E6D6AA;padding:1px 0 1px 11px;margin:2px 0 10px!important}
+.note span{display:block;font:800 10.5px var(--body);font-style:normal;letter-spacing:.14em;text-transform:uppercase;color:#C2A257;margin-bottom:1px}
+.blank{display:inline-block;min-width:4.6em;height:1.05em;border-bottom:2.5px solid #9AA6C8;vertical-align:-.2em;margin:0 .12em}
+.blank.wide{min-width:220px;height:34px}
+
+/* special pages */
+.cover{background:linear-gradient(#0B1538,#1A2A63 60%,#2B3C7E)}
+.cover-art{position:absolute;inset:0;width:100%;height:100%}
+.foil{position:absolute;inset:14px;border:2px solid rgba(242,193,78,.85);border-radius:10px;box-shadow:inset 0 0 0 5px rgba(14,26,61,.0),inset 0 0 0 7px rgba(242,193,78,.35);pointer-events:none}
+.foil.soft{border-color:rgba(242,193,78,.35);box-shadow:none}
+.cover-text{position:absolute;left:0;right:0;top:118px;text-align:center;padding:0 30px}
+.cover h1{font:800 62px/1 var(--display);color:var(--gold);margin:0;text-shadow:0 3px 0 #9A6C12,0 8px 26px rgba(0,0,0,.45)}
+.cover-sub{font:700 14px var(--body);color:#F6E7BF;letter-spacing:.06em;margin:14px 0 0}
+.back-text{position:absolute;left:0;right:0;top:350px;text-align:center;color:#F6E7BF;padding:0 50px}
+.back-text .brand{font:800 46px/1 var(--display);color:var(--gold);margin:0}
+.back-text .box{font:800 13px var(--body);letter-spacing:.24em;text-transform:uppercase;margin:8px 0 22px}
+.back-text .blurb{font:500 16px/1.55 var(--body);margin:0;opacity:.9}
+.endpaper{background:var(--navy2);background-image:radial-gradient(rgba(242,193,78,.35) 1.2px,transparent 1.6px),radial-gradient(rgba(255,248,224,.22) 1px,transparent 1.4px);background-size:38px 38px,38px 38px;background-position:0 0,19px 19px}
+.belongs{position:absolute;left:50%;top:50%;width:300px;margin:-120px 0 0 -150px;background:var(--cream);border-radius:16px;padding:26px 20px 30px;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.belongs svg{width:46px;height:46px}
+.belongs p{font:800 20px/1.3 var(--display);color:var(--navy2);margin:6px 0 18px}
+.titlepage,.endpage{background:radial-gradient(ellipse at 50% 40%,#FFFBF0 0%,#FFF4DA 75%,#F6E6C0 100%)}
+.tp-inner{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px}
+.tp-kicker{font:800 13px var(--body);letter-spacing:.22em;text-transform:uppercase;color:var(--gold-d);margin:0 0 6px}
+.titlepage h1{font:800 54px/1 var(--display);color:var(--navy2);margin:0}
+.tp-pip{width:150px;height:150px;margin:22px 0 10px}
+.tp-week{font:700 18px var(--body);color:var(--ink);margin:0 0 6px}
+.tp-brand{font:500 14px var(--body);color:var(--muted);letter-spacing:.06em;margin:0}
+.tp-brand b{color:var(--gold-d)}
+.tp-deco{position:absolute;width:110px;height:92px}
+.tp-deco.tl{top:26px;left:22px}.tp-deco.br{bottom:26px;right:22px}
+.endpage h2{font:800 38px/1.1 var(--display);color:var(--navy2);margin:4px 0 10px}
+.tp-pip.glow{filter:drop-shadow(0 0 18px rgba(242,193,78,.75))}
+.endpage .tp-week{max-width:300px}
+.weekdiv{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.weekdiv svg{width:88px;height:88px;margin-bottom:10px}
+.weekdiv .wd-label{font:800 15px var(--body)!important;letter-spacing:.3em;text-transform:uppercase;color:var(--gold-d);margin:0!important}
+.weekdiv .wd-num{font:800 150px/1 var(--display)!important;color:var(--navy2);margin:0!important}
+/* special pages are drawn in a 460x640 box, scaled to the page width and centred */
+.sp{position:absolute;left:50%;top:50%;width:460px;height:640px;transform:translate(-50%,-50%) scale(var(--z))}
+#measure{position:absolute;left:-20000px;top:0;visibility:hidden}
+#measure .page{position:relative;width:var(--pw);height:var(--ph)}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+ <linearGradient id="gGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE38A"/><stop offset="1" stop-color="#F2B93B"/></linearGradient>
+ <radialGradient id="gGlow"><stop offset="0" stop-color="#FFE9A8" stop-opacity=".55"/><stop offset="1" stop-color="#FFE9A8" stop-opacity="0"/></radialGradient>
+ <linearGradient id="gTail" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#F5B83A"/><stop offset="1" stop-color="#F5B83A" stop-opacity="0"/></linearGradient>
+ <linearGradient id="gSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0B1538"/><stop offset=".6" stop-color="#1A2A63"/><stop offset="1" stop-color="#2B3C7E"/></linearGradient>
+
+ <symbol id="star" viewBox="0 0 100 100"><path d="M50.0,12.0 L62.3,37.0 L89.9,41.0 L70.0,60.5 L74.7,88.0 L50.0,75.0 L25.3,88.0 L30.0,60.5 L10.1,41.0 L37.7,37.0Z" fill="url(#gGold)" stroke="#E3A52D" stroke-width="7" stroke-linejoin="round"/></symbol>
+
+ <symbol id="pip" viewBox="0 0 100 100">
+  <path d="M50.0,11.0 L63.5,36.4 L91.8,41.4 L71.9,62.1 L75.9,90.6 L50.0,78.0 L24.1,90.6 L28.1,62.1 L8.2,41.4 L36.5,36.4Z" fill="url(#gGold)" stroke="#E3A52D" stroke-width="7" stroke-linejoin="round"/>
+  <ellipse cx="35" cy="63" rx="4.6" ry="2.8" fill="#F59A7A" opacity=".75"/>
+  <ellipse cx="65" cy="63" rx="4.6" ry="2.8" fill="#F59A7A" opacity=".75"/>
+  <circle cx="41" cy="54" r="4.4" fill="#1B2550"/><circle cx="59" cy="54" r="4.4" fill="#1B2550"/>
+  <circle cx="42.4" cy="52.5" r="1.5" fill="#fff"/><circle cx="60.4" cy="52.5" r="1.5" fill="#fff"/>
+  <path d="M44 63 Q50 69 56 63" fill="none" stroke="#1B2550" stroke-width="2.6" stroke-linecap="round"/>
+ </symbol>
+
+ <symbol id="pipsleep" viewBox="0 0 100 100">
+  <path d="M50.0,11.0 L63.5,36.4 L91.8,41.4 L71.9,62.1 L75.9,90.6 L50.0,78.0 L24.1,90.6 L28.1,62.1 L8.2,41.4 L36.5,36.4Z" fill="url(#gGold)" stroke="#E3A52D" stroke-width="7" stroke-linejoin="round"/>
+  <ellipse cx="35" cy="63" rx="4.6" ry="2.8" fill="#F59A7A" opacity=".75"/>
+  <ellipse cx="65" cy="63" rx="4.6" ry="2.8" fill="#F59A7A" opacity=".75"/>
+  <path d="M37 54 Q41 58 45 54 M55 54 Q59 58 63 54" fill="none" stroke="#1B2550" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M46.5 64 Q50 66.5 53.5 64" fill="none" stroke="#1B2550" stroke-width="2.2" stroke-linecap="round"/>
+ </symbol>
+
+ <symbol id="moon" viewBox="0 0 120 100">
+  <circle cx="60" cy="50" r="40" fill="#F6EFD6"/>
+  <circle cx="46" cy="38" r="8" fill="#E6DCB8"/><circle cx="72" cy="60" r="11" fill="#E6DCB8"/>
+  <circle cx="52" cy="70" r="5" fill="#E6DCB8"/><circle cx="76" cy="32" r="4" fill="#E6DCB8"/>
+ </symbol>
+
+ <symbol id="planetBody" viewBox="0 0 120 100">
+  <ellipse cx="60" cy="52" rx="54" ry="14" fill="none" stroke="#F2C14E" stroke-width="5"/>
+  <circle cx="60" cy="50" r="28" fill="currentColor"/>
+  <path d="M34 42 Q60 36 86 42" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="5" stroke-linecap="round"/>
+  <path d="M33 58 Q60 64 87 58" fill="none" stroke="#000" stroke-opacity=".10" stroke-width="5" stroke-linecap="round"/>
+  <path d="M6 52 A54 14 0 0 0 114 52" fill="none" stroke="#F2C14E" stroke-width="5"/>
+ </symbol>
+ <symbol id="planet" viewBox="0 0 120 100"><use href="#planetBody" style="color:#7FA6E3"/></symbol>
+ <symbol id="planet2" viewBox="0 0 120 100"><use href="#planetBody" style="color:#EE8C6E"/></symbol>
+
+ <symbol id="comet" viewBox="0 0 120 100">
+  <path d="M92 41 Q52 44 6 22 Q42 50 6 78 Q52 56 92 59 Z" fill="url(#gTail)"/>
+  <circle cx="94" cy="50" r="11" fill="#FFE9A6" stroke="#E3A52D" stroke-width="3.5"/>
+ </symbol>
+
+ <symbol id="rocket" viewBox="0 0 120 100">
+  <g transform="rotate(35 60 50)">
+   <path d="M52 78 Q60 102 68 78Z" fill="#F7B733"/>
+   <path d="M47 58 L36 80 L48 75Z M73 58 L84 80 L72 75Z" fill="#E8604C" stroke="#1B2550" stroke-width="2.5" stroke-linejoin="round"/>
+   <path d="M60 6 C76 20 78 46 74 78 L46 78 C42 46 44 20 60 6Z" fill="#FFF6E4" stroke="#1B2550" stroke-width="3" stroke-linejoin="round"/>
+   <path d="M51 17 Q60 10 69 17" fill="none" stroke="#E8604C" stroke-width="5" stroke-linecap="round"/>
+   <circle cx="60" cy="40" r="8" fill="#7FA6E3" stroke="#1B2550" stroke-width="3"/>
+  </g>
+ </symbol>
+</defs></svg>
+
+<div id="bg"></div>
+<div id="sky"></div>
+<div id="stage">
+ <div id="bookbox"><div id="book"><div id="book3d"></div></div></div>
+ <nav id="nav">
+  <button id="prev" aria-label="Previous page"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <div id="counter" aria-live="polite">Cover</div>
+  <button id="next" aria-label="Next page"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+ </nav>
+</div>
+<div id="measure"></div>
+<template id="special">
+<div class="page cover" data-name="cover"><div class="sp">
+ <svg class="cover-art" viewBox="0 0 460 640" preserveAspectRatio="none">
+  <circle cx="149" cy="97" r="0.7" fill="#FFF6DC" opacity="0.39"/><circle cx="247" cy="234" r="0.7" fill="#FFF6DC" opacity="0.90"/><circle cx="99" cy="55" r="1.4" fill="#FFF6DC" opacity="0.39"/><circle cx="42" cy="272" r="1.8" fill="#FFF6DC" opacity="0.42"/><circle cx="103" cy="402" r="0.7" fill="#FFF6DC" opacity="0.70"/><circle cx="182" cy="625" r="0.7" fill="#FFF6DC" opacity="0.68"/><circle cx="61" cy="268" r="1.8" fill="#FFF6DC" opacity="0.42"/><circle cx="142" cy="522" r="0.9" fill="#FFF6DC" opacity="0.41"/><circle cx="263" cy="120" r="0.7" fill="#FFF6DC" opacity="0.68"/><circle cx="29" cy="38" r="0.9" fill="#FFF6DC" opacity="0.65"/><circle cx="245" cy="497" r="1.4" fill="#FFF6DC" opacity="0.70"/><circle cx="208" cy="192" r="0.9" fill="#FFF6DC" opacity="0.77"/><circle cx="112" cy="368" r="1.8" fill="#FFF6DC" opacity="0.65"/><circle cx="158" cy="287" r="1.8" fill="#FFF6DC" opacity="0.94"/><circle cx="54" cy="268" r="1.1" fill="#FFF6DC" opacity="0.44"/><circle cx="225" cy="25" r="0.7" fill="#FFF6DC" opacity="0.81"/><circle cx="264" cy="560" r="1.1" fill="#FFF6DC" opacity="0.55"/><circle cx="161" cy="318" r="1.4" fill="#FFF6DC" opacity="0.39"/><circle cx="43" cy="173" r="0.7" fill="#FFF6DC" opacity="0.39"/><circle cx="323" cy="414" r="1.4" fill="#FFF6DC" opacity="0.52"/><circle cx="177" cy="428" r="0.7" fill="#FFF6DC" opacity="0.91"/><circle cx="164" cy="391" r="1.4" fill="#FFF6DC" opacity="0.39"/><circle cx="353" cy="83" r="0.9" fill="#FFF6DC" opacity="0.59"/><circle cx="422" cy="318" r="0.9" fill="#FFF6DC" opacity="0.62"/><circle cx="253" cy="565" r="1.4" fill="#FFF6DC" opacity="0.87"/><circle cx="128" cy="266" r="1.1" fill="#FFF6DC" opacity="0.76"/><circle cx="175" cy="148" r="0.7" fill="#FFF6DC" opacity="0.46"/><circle cx="107" cy="149" r="1.4" fill="#FFF6DC" opacity="0.85"/><circle cx="84" cy="180" r="0.9" fill="#FFF6DC" opacity="0.60"/><circle cx="170" cy="362" r="0.9" fill="#FFF6DC" opacity="0.76"/><circle cx="237" cy="395" r="0.7" fill="#FFF6DC" opacity="0.62"/><circle cx="401" cy="609" r="1.8" fill="#FFF6DC" opacity="0.59"/><circle cx="184" cy="66" r="1.4" fill="#FFF6DC" opacity="0.39"/><circle cx="31" cy="134" r="0.9" fill="#FFF6DC" opacity="0.42"/><circle cx="276" cy="66" r="1.8" fill="#FFF6DC" opacity="0.44"/><circle cx="47" cy="233" r="0.7" fill="#FFF6DC" opacity="0.39"/><circle cx="96" cy="241" r="1.1" fill="#FFF6DC" opacity="0.92"/><circle cx="277" cy="303" r="0.7" fill="#FFF6DC" opacity="0.86"/><circle cx="457" cy="298" r="1.4" fill="#FFF6DC" opacity="0.54"/><circle cx="66" cy="480" r="1.1" fill="#FFF6DC" opacity="0.64"/><circle cx="318" cy="330" r="0.9" fill="#FFF6DC" opacity="0.92"/><circle cx="243" cy="94" r="1.8" fill="#FFF6DC" opacity="0.90"/><circle cx="349" cy="191" r="0.7" fill="#FFF6DC" opacity="0.77"/><circle cx="120" cy="235" r="0.9" fill="#FFF6DC" opacity="0.56"/><circle cx="102" cy="347" r="1.8" fill="#FFF6DC" opacity="0.55"/><circle cx="103" cy="519" r="0.9" fill="#FFF6DC" opacity="0.83"/><circle cx="376" cy="474" r="0.9" fill="#FFF6DC" opacity="0.47"/><circle cx="227" cy="468" r="0.7" fill="#FFF6DC" opacity="0.82"/><circle cx="217" cy="124" r="1.8" fill="#FFF6DC" opacity="0.92"/><circle cx="206" cy="600" r="1.1" fill="#FFF6DC" opacity="0.92"/><circle cx="168" cy="141" r="0.9" fill="#FFF6DC" opacity="0.63"/><circle cx="155" cy="309" r="1.8" fill="#FFF6DC" opacity="0.85"/><circle cx="221" cy="418" r="0.7" fill="#FFF6DC" opacity="0.85"/><circle cx="55" cy="249" r="0.9" fill="#FFF6DC" opacity="0.64"/><circle cx="82" cy="505" r="1.1" fill="#FFF6DC" opacity="0.40"/><circle cx="435" cy="462" r="1.4" fill="#FFF6DC" opacity="0.59"/><circle cx="436" cy="464" r="0.9" fill="#FFF6DC" opacity="0.95"/><circle cx="13" cy="378" r="1.4" fill="#FFF6DC" opacity="0.83"/><circle cx="67" cy="529" r="1.4" fill="#FFF6DC" opacity="0.74"/><circle cx="161" cy="351" r="0.9" fill="#FFF6DC" opacity="0.36"/><circle cx="368" cy="465" r="0.7" fill="#FFF6DC" opacity="0.67"/><circle cx="429" cy="278" r="0.9" fill="#FFF6DC" opacity="0.85"/><circle cx="97" cy="161" r="1.1" fill="#FFF6DC" opacity="0.65"/><circle cx="351" cy="209" r="1.8" fill="#FFF6DC" opacity="0.60"/><circle cx="60" cy="582" r="1.1" fill="#FFF6DC" opacity="0.89"/><circle cx="305" cy="522" r="1.8" fill="#FFF6DC" opacity="0.60"/><circle cx="422" cy="321" r="1.8" fill="#FFF6DC" opacity="0.44"/><circle cx="235" cy="559" r="0.9" fill="#FFF6DC" opacity="0.72"/><circle cx="357" cy="96" r="0.9" fill="#FFF6DC" opacity="0.63"/><circle cx="334" cy="356" r="1.1" fill="#FFF6DC" opacity="0.76"/><circle cx="244" cy="309" r="0.7" fill="#FFF6DC" opacity="0.88"/><circle cx="26" cy="122" r="0.7" fill="#FFF6DC" opacity="0.81"/><circle cx="234" cy="360" r="0.7" fill="#FFF6DC" opacity="0.62"/><circle cx="282" cy="324" r="1.8" fill="#FFF6DC" opacity="0.47"/><circle cx="128" cy="325" r="1.4" fill="#FFF6DC" opacity="0.65"/><circle cx="114" cy="335" r="1.1" fill="#FFF6DC" opacity="0.90"/><circle cx="411" cy="130" r="1.4" fill="#FFF6DC" opacity="0.43"/><circle cx="56" cy="283" r="0.7" fill="#FFF6DC" opacity="0.75"/><circle cx="197" cy="136" r="1.1" fill="#FFF6DC" opacity="0.82"/><circle cx="413" cy="99" r="1.1" fill="#FFF6DC" opacity="0.44"/><circle cx="406" cy="619" r="0.9" fill="#FFF6DC" opacity="0.80"/><circle cx="43" cy="566" r="0.9" fill="#FFF6DC" opacity="0.94"/><circle cx="383" cy="103" r="1.4" fill="#FFF6DC" opacity="0.95"/><circle cx="186" cy="270" r="1.1" fill="#FFF6DC" opacity="0.54"/><circle cx="332" cy="12" r="1.8" fill="#FFF6DC" opacity="0.63"/><circle cx="323" cy="246" r="1.8" fill="#FFF6DC" opacity="0.72"/><circle cx="236" cy="41" r="0.9" fill="#FFF6DC" opacity="0.93"/><circle cx="48" cy="170" r="0.7" fill="#FFF6DC" opacity="0.89"/><circle cx="84" cy="484" r="1.4" fill="#FFF6DC" opacity="0.86"/><circle cx="311" cy="605" r="1.4" fill="#FFF6DC" opacity="0.44"/>
+  <use href="#star" x="62" y="292" width="16" height="16" transform="rotate(10 70 300)"/><use href="#star" x="394" y="244" width="12" height="12" transform="rotate(-8 400 250)"/><use href="#star" x="373" y="463" width="14" height="14" transform="rotate(20 380 470)"/><use href="#star" x="54" y="514" width="11" height="11" transform="rotate(0 60 520)"/><use href="#star" x="415" y="115" width="10" height="10" transform="rotate(0 420 120)"/>
+  <use href="#moon" x="-24" y="18" width="150" height="125"/>
+  <use href="#comet" x="300" y="150" width="120" height="100"/>
+  <use href="#planet2" x="320" y="520" width="150" height="125"/>
+  <use href="#rocket" x="10" y="560" width="96" height="80"/>
+  <circle cx="230" cy="400" r="150" fill="url(#gGlow)"/>
+  <use href="#pip" x="120" y="290" width="220" height="220"/>
+ </svg>
+ <div class="cover-text">
+  <h1>The Star Thief</h1>
+  <p class="cover-sub">A Star Keeper story &middot; Imagine &middot; Box 01: Space</p>
+ </div>
+ </div>
+ <div class="foil"></div>
+</div>
+
+<div class="page endpaper" data-name="endpaper">
+ <div class="foil soft"></div>
+ <div class="sp"><div class="belongs">
+  <svg viewBox="0 0 100 100"><use href="#star"/></svg>
+  <p>This book belongs to<br>Star Keeper</p>
+  <span class="blank wide"></span>
+ </div></div>
+</div>
+
+<div class="page endpaper" data-name="endpaper2"><div class="foil soft"></div></div>
+
+<div class="page titlepage" data-name="title"><div class="sp">
+ <svg class="tp-deco tl" viewBox="0 0 120 100"><use href="#planet"/></svg>
+ <svg class="tp-deco br" viewBox="0 0 120 100"><use href="#rocket"/></svg>
+ <div class="tp-inner">
+  <p class="tp-kicker">A Star Keeper story</p>
+  <h1>The Star Thief</h1>
+  <svg class="tp-pip" viewBox="0 0 100 100"><use href="#pip"/></svg>
+  <p class="tp-week">A story in 20 chapters</p>
+  <p class="tp-brand"><b>Imagine</b> &middot; Box 01: Space</p>
+ </div>
+</div></div>
+
+<div class="page endpage" data-name="end"><div class="sp">
+ <svg class="tp-deco tl" viewBox="0 0 120 100"><use href="#moon"/></svg>
+ <svg class="tp-deco br" viewBox="0 0 120 100"><use href="#planet2"/></svg>
+ <div class="tp-inner">
+  <svg class="tp-pip glow" viewBox="0 0 100 100"><use href="#pip"/></svg>
+  <h2>The End</h2>
+  <p class="tp-week">Look up tonight. Pip will be the one winking at you.</p>
+ </div>
+</div></div>
+
+<div class="page cover back" data-name="back"><div class="sp">
+ <svg class="cover-art" viewBox="0 0 460 640" preserveAspectRatio="none">
+  <circle cx="76" cy="441" r="1.1" fill="#FFF6DC" opacity="0.64"/><circle cx="99" cy="507" r="1.8" fill="#FFF6DC" opacity="0.46"/><circle cx="243" cy="505" r="0.7" fill="#FFF6DC" opacity="0.57"/><circle cx="269" cy="44" r="0.9" fill="#FFF6DC" opacity="0.90"/><circle cx="319" cy="280" r="1.4" fill="#FFF6DC" opacity="0.72"/><circle cx="16" cy="211" r="1.4" fill="#FFF6DC" opacity="0.77"/><circle cx="298" cy="600" r="0.7" fill="#FFF6DC" opacity="0.44"/><circle cx="376" cy="80" r="0.7" fill="#FFF6DC" opacity="0.62"/><circle cx="254" cy="219" r="1.4" fill="#FFF6DC" opacity="0.44"/><circle cx="306" cy="301" r="0.9" fill="#FFF6DC" opacity="0.39"/><circle cx="91" cy="431" r="1.8" fill="#FFF6DC" opacity="0.94"/><circle cx="33" cy="358" r="1.8" fill="#FFF6DC" opacity="0.85"/><circle cx="92" cy="591" r="1.8" fill="#FFF6DC" opacity="0.60"/><circle cx="168" cy="289" r="1.4" fill="#FFF6DC" opacity="0.54"/><circle cx="223" cy="170" r="0.7" fill="#FFF6DC" opacity="0.45"/><circle cx="329" cy="629" r="0.7" fill="#FFF6DC" opacity="0.64"/><circle cx="253" cy="479" r="0.9" fill="#FFF6DC" opacity="0.69"/><circle cx="147" cy="627" r="0.7" fill="#FFF6DC" opacity="0.46"/><circle cx="78" cy="223" r="1.1" fill="#FFF6DC" opacity="0.56"/><circle cx="275" cy="196" r="0.7" fill="#FFF6DC" opacity="0.45"/><circle cx="425" cy="111" r="1.4" fill="#FFF6DC" opacity="0.57"/><circle cx="314" cy="433" r="0.9" fill="#FFF6DC" opacity="0.59"/><circle cx="455" cy="615" r="1.8" fill="#FFF6DC" opacity="0.36"/><circle cx="159" cy="324" r="0.9" fill="#FFF6DC" opacity="0.91"/><circle cx="113" cy="360" r="1.4" fill="#FFF6DC" opacity="0.83"/><circle cx="356" cy="309" r="1.1" fill="#FFF6DC" opacity="0.38"/><circle cx="119" cy="186" r="1.4" fill="#FFF6DC" opacity="0.50"/><circle cx="181" cy="557" r="0.9" fill="#FFF6DC" opacity="0.94"/><circle cx="343" cy="307" r="1.1" fill="#FFF6DC" opacity="0.43"/><circle cx="299" cy="583" r="1.4" fill="#FFF6DC" opacity="0.37"/><circle cx="98" cy="536" r="0.9" fill="#FFF6DC" opacity="0.88"/><circle cx="277" cy="273" r="1.8" fill="#FFF6DC" opacity="0.89"/><circle cx="219" cy="89" r="1.8" fill="#FFF6DC" opacity="0.52"/><circle cx="353" cy="7" r="0.9" fill="#FFF6DC" opacity="0.92"/><circle cx="11" cy="380" r="0.9" fill="#FFF6DC" opacity="0.86"/><circle cx="269" cy="165" r="1.4" fill="#FFF6DC" opacity="0.80"/><circle cx="374" cy="89" r="0.9" fill="#FFF6DC" opacity="0.41"/><circle cx="43" cy="16" r="1.4" fill="#FFF6DC" opacity="0.82"/><circle cx="33" cy="76" r="1.1" fill="#FFF6DC" opacity="0.43"/><circle cx="248" cy="208" r="1.4" fill="#FFF6DC" opacity="0.88"/><circle cx="286" cy="116" r="1.4" fill="#FFF6DC" opacity="0.47"/><circle cx="342" cy="485" r="1.8" fill="#FFF6DC" opacity="0.78"/><circle cx="402" cy="496" r="0.7" fill="#FFF6DC" opacity="0.58"/><circle cx="398" cy="255" r="1.8" fill="#FFF6DC" opacity="0.46"/><circle cx="327" cy="162" r="1.8" fill="#FFF6DC" opacity="0.54"/><circle cx="19" cy="249" r="1.1" fill="#FFF6DC" opacity="0.79"/><circle cx="456" cy="523" r="1.8" fill="#FFF6DC" opacity="0.64"/><circle cx="264" cy="349" r="0.7" fill="#FFF6DC" opacity="0.65"/><circle cx="338" cy="619" r="1.1" fill="#FFF6DC" opacity="0.52"/><circle cx="287" cy="485" r="0.9" fill="#FFF6DC" opacity="0.39"/><circle cx="375" cy="625" r="1.1" fill="#FFF6DC" opacity="0.39"/><circle cx="303" cy="269" r="0.7" fill="#FFF6DC" opacity="0.74"/><circle cx="288" cy="517" r="1.4" fill="#FFF6DC" opacity="0.65"/><circle cx="436" cy="435" r="1.4" fill="#FFF6DC" opacity="0.63"/><circle cx="236" cy="560" r="0.7" fill="#FFF6DC" opacity="0.49"/><circle cx="22" cy="278" r="0.9" fill="#FFF6DC" opacity="0.52"/><circle cx="271" cy="259" r="1.4" fill="#FFF6DC" opacity="0.62"/><circle cx="109" cy="247" r="1.4" fill="#FFF6DC" opacity="0.49"/><circle cx="421" cy="419" r="0.7" fill="#FFF6DC" opacity="0.64"/><circle cx="226" cy="459" r="0.9" fill="#FFF6DC" opacity="0.82"/><circle cx="288" cy="485" r="1.8" fill="#FFF6DC" opacity="0.77"/><circle cx="314" cy="157" r="1.4" fill="#FFF6DC" opacity="0.58"/><circle cx="283" cy="528" r="0.7" fill="#FFF6DC" opacity="0.45"/><circle cx="93" cy="560" r="0.9" fill="#FFF6DC" opacity="0.40"/><circle cx="81" cy="334" r="1.8" fill="#FFF6DC" opacity="0.92"/><circle cx="341" cy="296" r="0.7" fill="#FFF6DC" opacity="0.94"/><circle cx="77" cy="277" r="1.1" fill="#FFF6DC" opacity="0.57"/><circle cx="268" cy="121" r="0.7" fill="#FFF6DC" opacity="0.92"/><circle cx="148" cy="163" r="0.9" fill="#FFF6DC" opacity="0.89"/><circle cx="233" cy="153" r="1.1" fill="#FFF6DC" opacity="0.78"/><circle cx="72" cy="251" r="1.4" fill="#FFF6DC" opacity="0.61"/><circle cx="284" cy="180" r="0.9" fill="#FFF6DC" opacity="0.75"/><circle cx="286" cy="63" r="0.9" fill="#FFF6DC" opacity="0.37"/><circle cx="373" cy="598" r="1.1" fill="#FFF6DC" opacity="0.36"/><circle cx="231" cy="25" r="1.8" fill="#FFF6DC" opacity="0.61"/><circle cx="207" cy="634" r="1.8" fill="#FFF6DC" opacity="0.44"/><circle cx="448" cy="122" r="1.1" fill="#FFF6DC" opacity="0.89"/><circle cx="170" cy="86" r="1.4" fill="#FFF6DC" opacity="0.67"/><circle cx="23" cy="120" r="1.4" fill="#FFF6DC" opacity="0.88"/><circle cx="112" cy="368" r="1.8" fill="#FFF6DC" opacity="0.91"/>
+  <use href="#star" x="73" y="113" width="14" height="14" transform="rotate(0 80 120)"/><use href="#star" x="384" y="84" width="12" height="12" transform="rotate(15 390 90)"/><use href="#star" x="365" y="415" width="10" height="10" transform="rotate(0 370 420)"/>
+  <use href="#planet" x="300" y="40" width="130" height="108"/>
+  <use href="#comet" x="24" y="530" width="100" height="84"/>
+  <circle cx="230" cy="250" r="90" fill="url(#gGlow)"/>
+  <use href="#pip" x="170" y="190" width="120" height="120"/>
+ </svg>
+ <div class="back-text">
+  <p class="brand">Imagine</p>
+  <p class="box">Box 01 &middot; Space</p>
+  <p class="blurb">A screen-free puzzle adventure for Star Keepers aged 6&ndash;12.<br>Read a chapter, then solve the mission together.</p>
+ </div>
+ </div>
+ <div class="foil"></div>
+</div>
+</template>
+<template id="flow">
+<div class="pb"></div>
+<section class="weekdiv"><svg viewBox="0 0 100 100"><use href="#star"/></svg><p class="wd-label">Week</p><p class="wd-num">1</p></section>
+<div class="pb"></div>
+<div class="pb"></div>
+<header class="chap kwn"><svg class="vig" viewBox="0 0 120 100"><use href="#moon"/></svg><div><div class="chap-num">Chapter 1</div><h2 class="chap-title">The Tiny Letter</h2></div></header>
+<p class="dropcap">It was a quiet night. The house creaked a little. The fridge hummed to itself. Everyone should have been asleep.</p>
+<p>But something was tapping on the window.</p>
+<p class="sfx">Tik. Tik. Tik.</p>
+<p>It wasn't rain. It wasn't a branch. It was a very small, very polite knock, like someone tapping with one tiny finger.</p>
+<p>When you looked, there was nobody there. There was only a letter on the windowsill. It was the smallest letter you have ever seen, folded up eight times. It smelled like cold air and sparkles, the way the sky smells just before it snows.</p>
+<p>You unfolded it. Then you unfolded it again. And again. The writing inside was so tiny you had to squeeze your eyes to read it.</p>
+<div class="letter split"><p>Dear whoever lives behind this window,</p><p>Please don't be scared. I am a star. A real one. My name is Pip.</p><p>Something terrible is happening up in the sky. Someone is stealing the stars! Every night, a few more go missing. They get scooped up, stuffed into a big sack and carried away.</p><p>I was in the sack too. But the sack has a scratchy bit at the bottom. I wriggled and wriggled until I fell right out. I tumbled down and down and down, and I landed in your garden. In a flowerpot. On my head.</p><p>Here is the bad part. When I fell, I lost my shine. Now I am so dim that nobody can see me. Not you, not the moon, not even me when I look in a puddle. I am standing right next to this letter, waving at you. You can't see it, but I am! It is very lonely being invisible.</p><p>So I have a question. It is a big question for someone my size.</p><p>Could you give me a body? Something I can live in, so I can stay with you and you can see me? I promise I will be a very good guest. I don't eat much. I mostly just like sitting near windows.</p><p>Your friend (I hope),<br>Pip</p></div>
+<div class="mission"><svg class="mstar" viewBox="0 0 100 100"><use href="#star"/></svg><span class="mlabel">Mission time!</span>Make Pip a body so everyone can see him again.</div>
+<p class="brk kwn" aria-hidden="true">&#9734;</p>
+<p class="note"><span>Grown-up note</span>Once Pip is made</p>
+<p>As soon as you finished, Pip looked down at himself. He turned left. He turned right. He wiggled one point, then another.</p>
+<p>"Oh," he whispered. "Oh, that's <em>me</em>!"</p>
+<p>He did a little spin, so fast he nearly fell off the table.</p>
+<p>Then he stopped spinning and looked right at you.</p>
+<p>"Wait a minute. You know my name, but I don't know yours! What's your name?"</p>
+<p class="note"><span>Grown-up note</span>Pause here so your Star Keeper can tell Pip their name.</p>
+<p>"<span class="blank"></span>," Pip said slowly, like he was tasting a brand new sweet. "That's a great name. I'm going to remember it forever."</p>
+<p>Pip loves <span class="blank"></span> more than anything. He told you that straight away, before he even said thank you. Then he remembered his manners and said thank you three times in a row, very fast.</p>
+<p>"Now you're my Star Keepers," he said. "That's what we call people who look after stars. And I think the sky is going to need you."</p>
+<div class="pb"></div>
+<header class="chap kwn"><svg class="vig" viewBox="0 0 120 100"><use href="#planet"/></svg><div><div class="chap-num">Chapter 2</div><h2 class="chap-title">Star Code</h2></div></header>
+<p class="dropcap">The next morning, Pip was not on the windowsill.</p>
+<p>He was hiding behind the curtain, peeking out with one eye.</p>
+<p>"Shhh," he said, before anyone could even say good morning. "Come closer. Closer. Even closer than that."</p>
+<p>You came closer. Pip's voice was as soft as a feather landing.</p>
+<p>"I remembered something in the night," he whispered. "Something about the thief. But I can't just <em>say</em> it."</p>
+<p>"Why not?" you asked.</p>
+<p>Pip looked left. Pip looked right. Pip looked under the curtain, just in case.</p>
+<p>"Because the thief might be listening. When I was in the sack, I heard them humming. They were close the whole time, but I never saw their face. I only saw a long dark coat, flapping. And big boots going <em>thump, thump, thump</em> across the sky."</p>
+<p>He shivered all the way down to his points.</p>
+<p>"Thieves have very good ears," he said. "I think. I'm not taking any chances."</p>
+<p>So Pip said he would talk in star code.</p>
+<p>Star code is the secret language of the stars. Stars whisper it to each other when they don't want anyone else to understand. Mostly they talk about who is the brightest, and which planet has the silliest rings. Star code doesn't use letters. It uses pictures: rockets, moons, comets and little planets with rings. They all sit in a circle that turns like a wheel.</p>
+<p>"If you know how to turn the wheel," Pip said, "the pictures turn back into words. If you don't, it just looks like a bunch of space doodles. That's the clever part."</p>
+<p>He puffed himself up a little, because it <em>was</em> clever.</p>
+<p>Then he leaned in and whispered a long line of pictures. Rocket. Moon. Comet. Planet. Moon again. On and on, until your ears felt full of outer space.</p>
+<p>"That's it," he said, and sat down, tired from all the whispering. "That's my message. It might be the most important thing I know."</p>
+<p>He looked at you with his brand new face.</p>
+<p>"Can you turn the wheel and find out what I said?"</p>
+<div class="mission"><svg class="mstar" viewBox="0 0 100 100"><use href="#star"/></svg><span class="mlabel">Mission time!</span>Use the star wheel to turn Pip's pictures back into words.</div>
+<p class="brk kwn" aria-hidden="true">&#9734;</p>
+<p class="note"><span>Grown-up note</span>After decoding</p>
+<p>Pip clapped his points together. "Yes! That's it! You can read star code now. Hardly anyone can do that!"</p>
+<p>Then he said something important. "The thief's sack has a hole in it. That means the stars aren't all gone. Some have fallen out on the way. And if we follow them, they might lead us somewhere."</p>
+<div class="pb"></div>
+<header class="chap kwn"><svg class="vig" viewBox="0 0 120 100"><use href="#rocket"/></svg><div><div class="chap-num">Chapter 3</div><h2 class="chap-title">The Night Visitor</h2></div></header>
+<h3 class="sect kwn">Part A (before the hunt)</h3>
+<p class="dropcap">Something happened last night.</p>
+<p>Nobody heard it. Nobody saw it. But in the morning, things were not quite right.</p>
+<p>A cushion was on the floor. A sock was in the fruit bowl. And by the back door, there was a muddy mark that looked a lot like the edge of a very big boot.</p>
+<p>Pip was sitting on the windowsill with his eyes wide open. He looked like he hadn't slept at all.</p>
+<p>"They were <em>here</em>," he whispered. "The thief. In your house. Last night."</p>
+<p>"How do you know?" you asked.</p>
+<p>"Because I saw the coat. Just the bottom of it, swishing past the door. And I heard the sack going <em>clink, clink, clink</em>. That's the sound stars make when they bump into each other."</p>
+<p>He gulped.</p>
+<p>"I hid behind the toaster. I'm not proud of it."</p>
+<p>Pip hopped down and pointed at the floor with one shaky point.</p>
+<p>"But here's the good news. Remember the hole in the sack? The thief ran all over the house in the dark. Up and down and round and round, looking for the way out. And every time they bumped into something, a star fell out of the hole."</p>
+<p>He counted on his points. Then he ran out of points and started again.</p>
+<p>"Eight," he said. "I think eight stars fell out. They're still here, somewhere in this house. But they're tiny and they're scared. And when stars are scared, they hide. Under things. Behind things. Inside things you would never think of."</p>
+<p>His little face was very serious.</p>
+<p>"I'm too small to look under the sofa. Star Keepers, will you find them? All eight?"</p>
+<div class="mission"><svg class="mstar" viewBox="0 0 100 100"><use href="#star"/></svg><span class="mlabel">Mission time!</span>Search the house and rescue all 8 fallen stars.</div>
+<p class="brk kwn" aria-hidden="true">&#9734;</p>
+<h3 class="sect kwn">Part B (after the hunt)</h3>
+<p>One by one, you brought the stars back to Pip. He counted every single one, and each time, he did a tiny cheer.</p>
+<p>When the eighth star was safe, he went very quiet.</p>
+<p>"Thank you," he said. "It's horrible inside that sack. It's dark and squashed, and someone's point is always in your ear."</p>
+<p>The rescued stars snuggled up around him in a little glowing pile. Pip sat in the middle of them and looked out at the sky.</p>
+<p>"Can I tell you a secret?" he said. "I'm not from here. Not from your sky, I mean. I come from somewhere far, far away. Further than the moon. Further than the furthest thing you can think of, and then a bit more."</p>
+<div class="pb"></div>
+<header class="chap kwn"><svg class="vig" viewBox="0 0 120 100"><use href="#comet"/></svg><div><div class="chap-num">Chapter 4</div><h2 class="chap-title">The Missing Words</h2></div></header>
+<p class="dropcap">That night, something funny happened to the stars you rescued.</p>
+<p>They started to glow. Not all at once. One, then another, then another, like they were passing a secret down a line.</p>
+<p>Pip sat in the middle of them with his eyes closed. He was very still. He was listening.</p>
+<p>"Shhh," he said, when someone walked past. "They're talking to me."</p>
+<p>In the morning, he was so excited he couldn't sit still. He bounced off the windowsill, onto a cushion, and back again.</p>
+<p>"Star Keepers! Guess what! The stars brought me a message! All the way from the sky!"</p>
+<p>"Who's it from?" you asked.</p>
+<p>"From the other stars. The ones still up there, the ones the thief hasn't caught yet. When stars want to send a message, they whisper it from one star to the next, all the way down. The eight stars you found were carrying it the whole time. They were hiding it in their points!"</p>
+<p>He looked very proud of them. Then his face fell.</p>
+<p>"There's just one problem."</p>
+<p>He held up the message. It was written in silvery star writing, and it was very short. But it had holes in it. Right where the words should be, there was nothing at all.</p>
+<p>"Eight words are missing," said Pip. "One for each star. I think they got shaken loose when the stars fell out of the sack. You know, when they bumped into the sofa and the fridge and that sock."</p>
+<p class="kwn">Here is what was left of the message:</p>
+<div class="msg"><p><em>Someone in a long (1) <span class="blank"></span> and big (2) <span class="blank"></span> zoomed off in a (3) <span class="blank"></span> with our (4) <span class="blank"></span>. They are at the space (5) <span class="blank"></span> now. Make a rocket out of (6) <span class="blank"></span> and fly up past the (7) <span class="blank"></span> and the (8) <span class="blank"></span>!</em></p></div>
+<p>"That's not a message," Pip sighed. "That's just a lot of lines."</p>
+<p>He stared at it. He turned it upside down. He turned it the right way up again. It didn't help.</p>
+<p>Then he had an idea. You could tell, because his points went a bit sparkly at the ends.</p>
+<p>"Wait. Words don't just disappear. They have to go somewhere. Maybe I can call them back with a bit of star magic."</p>
+<p>"You can do magic?" you asked.</p>
+<p>"A <em>bit</em>," said Pip. "A small bit. I'm a small star."</p>
+<p>He shut his eyes. He took a big breath and puffed himself up, rounder and rounder, until he looked like he might pop. Then he wiggled all five points at once and said a word in star code that sounded a lot like a sneeze.</p>
+<p class="sfx">Pff-tinkle!</p>
+<p>There was a puff of silver star dust. When it cleared, an envelope was sitting on the table. It was sealed with a gold star, and on the front, in wobbly gold letters, it said <strong>1</strong>.</p>
+<p class="note"><span>Grown-up note</span>Hand your Star Keeper Envelope 1 now.</p>
+<p>"Did I do that?" whispered Pip. "I did that! I've never done that before!"</p>
+<p>He ran a happy lap around the table. Then he came back, out of breath, and peeked inside.</p>
+<p>"Letters," he said. "Lots and lots of letters, all squashed together in a big square. The missing words are in there, I'm sure of it. But they're hiding, just like the stars were."</p>
+<div class="mission"><svg class="mstar" viewBox="0 0 100 100"><use href="#star"/></svg><span class="mlabel">Mission time!</span>Find the 8 missing words in the letter grid and fill them into the message.</div>
+<p class="brk kwn" aria-hidden="true">&#9734;</p>
+<p class="note"><span>Grown-up note</span>Once the words are found</p>
+<p>"You did it!" Pip shouted. He shouted it so loudly that he had to cover his own mouth.</p>
+<p>He took the message and filled the words back in, very carefully, from one to eight. His tongue poked out the side the whole time. Then he cleared his throat, stood up as tall as he could, and read it aloud in his most important voice.</p>
+<div class="msg"><p><em>Someone in a long COAT and big BOOTS zoomed off in a ROCKET with our STARS. They are at the space STATION now. Make a rocket out of PAPER and fly up past the BIRDS and the CLOUDS!</em></p></div>
+<p>For a moment, nobody said anything.</p>
+<p>Then Pip read it again, slower this time, just to be sure.</p>
+<p>"Star Keepers," he said. "Do you know what this is? It's not just a hello. The stars are telling us where to look next. It's a clue!"</p>
+<p>The eight rescued stars glowed a little brighter around him, as if they were nodding.</p>
+<p>Pip looked at the window. The sky was getting dark, and the first stars were coming out. There were fewer than there should be.</p>
+<p>He yawned a big star yawn.</p>
+<p>"We can't do it tonight," he said. "Clues need fresh brains, and mine is all fizzed out from the magic. But tomorrow..."</p>
+<p>He curled up in the middle of his stars and closed his eyes.</p>
+<p>"Tomorrow, we follow it."</p>
+<div class="pb"></div>
+<header class="chap kwn"><svg class="vig" viewBox="0 0 120 100"><use href="#planet2"/></svg><div><div class="chap-num">Chapter 5</div><h2 class="chap-title">Ten, Nine, Blast Off!</h2></div></header>
+<p class="dropcap">Pip was up before everyone. He was sitting on the table next to the message from the stars, tapping it with one point.</p>
+<p>"Morning, Star Keepers! Come and look. I read it about a hundred times in the night."</p>
+<p>He read it again, one word at a time. Then he looked up.</p>
+<p>"So the thief didn't just run away," he said. "They jumped in a rocket and flew up, up, up, all the way to the space station. That's a big house that floats in space, high above the clouds. And they took the sack with them. With all the stars inside."</p>
+<p>His face went very serious.</p>
+<p>"The stars say there's only one way to follow. We need a rocket of our own."</p>
+<p>He looked around the kitchen. No rocket. He looked under the table. No rocket there either. Just a crumb, which he ate.</p>
+<p>"Don't worry," he said. "Star Keepers don't buy rockets. They build them."</p>
+<div class="mission"><svg class="mstar" viewBox="0 0 100 100"><use href="#star"/></svg><span class="mlabel">Mission time!</span>Build a rocket so you can follow the thief.</div>
+<p class="brk kwn" aria-hidden="true">&#9734;</p>
+<p class="note"><span>Grown-up note</span>Once the rocket is built</p>
+<p>Pip walked all the way around your rocket. Then he walked around it again, the other way.</p>
+<p>"Oh, wow," he whispered. "That's the best rocket I have ever seen. And I've seen lots of rockets. Well. Two."</p>
+<p>He climbed up the side and tumbled in, points first. For a moment there was no Pip at all. Then his face popped back out.</p>
+<p>"It's so cosy in here! But wait. A rocket needs a name. What's it called? And what's inside? Is there a bed? A snack cupboard? A slide? And who's flying it?"</p>
+<p class="note"><span>Grown-up note</span>Pause here so your Star Keeper can tell Pip the rocket's name, what's inside, and who flies it.</p>
+<p>"The <span class="blank"></span>," Pip said slowly, trying it out. "That is a <em>perfect</em> name for a rocket."</p>
+<p>He wiggled into his seat and pulled a pretend seatbelt across his middle. <em>Click.</em></p>
+<p>"Right. Everybody buckle up. Now close your eyes. A paper rocket can only fly if everybody imagines it at the same time. That's the rule."</p>
+<p>So you closed your eyes. And Pip started the countdown.</p>
+<p>"Ten! Nine! Eight! Seven! Six!"</p>
+<p>He stopped.</p>
+<p>"Um. What comes after six?"</p>
+<p class="note"><span>Grown-up note</span>Help Pip count down! Everybody together.</p>
+<p>"Five! Four! Three! Two! ONE!"</p>
+<p>"BLAST OFF!" yelled Pip, so loudly that he fell off his seat.</p>
+<p>The rocket rumbled. It shook. It wobbled a bit, like a jelly on a bumpy bus. Then it went <em>WHOOSH</em>, straight up into the sky.</p>
+<p>You zoomed past the rooftops. You zoomed past a very surprised bird. You zoomed through a cloud, which was cold and wet and tickly, like flying through a sneeze.</p>
+<p>Then everything went quiet and dark and soft. You were in space.</p>
+<p>"Look," whispered Pip.</p>
+<p>The sky was full of stars. But not as full as it should be. There were gaps here and there, like a smile with missing teeth.</p>
+<p>And far, far away, something was floating. It was small and silver, like a toy someone had left in the sky. It had long flat wings that shone, and lots of little round windows.</p>
+<p>"The space station," Pip breathed.</p>
+<p>All the windows were dark except one. That one glowed a warm, sleepy yellow. And inside it, someone was moving a finger slowly across the glass. Pointing. Stopping. Pointing again.</p>
+<p>"They're counting the stars," said Pip softly. "I think they do it every night, before bed. I wonder if they know some are missing."</p>
+<p>Then Pip went very still.</p>
+<p>Something else was moving. Not in the bright window. Outside, near the dark end of the station, where it was hard to see.</p>
+<p>A shadow. A tall one. It had a long coat that flapped and flapped, even though there is no wind in space.</p>
+<p>And very faintly, all the way across the sky, you heard it.</p>
+<p class="sfx">Clink. Clink. Clink.</p>
+<p>Pip grabbed your finger and held on tight.</p>
+<p>"That's the coat," he whispered. "That's the thief."</p>
+<p>The shadow slipped around the edge of the station, and it was gone.</p>
+<p>Pip didn't let go of your finger for a long time.</p>
+<p>"We found them, Star Keepers," he said at last. "Next week, we go closer."</p>
+<div class="pb"></div>
+<section class="weekdiv"><svg viewBox="0 0 100 100"><use href="#star"/></svg><p class="wd-label">Week</p><p class="wd-num">2</p></section>
+<div class="pb"></div>
+<div class="pb"></div>
+<header class="chap kwn"><svg class="vig" viewBox="0 0 120 100"><use href="#star"/></svg><div><div class="chap-num">Chapter 6</div><h2 class="chap-title">The Trail of Fallen Stars</h2></div></header>
+<p class="dropcap">The rocket floated closer and closer to the space station.</p>
+<p>Pip had his face pressed against the rocket window. He had been like that for ages. His breath made a little foggy star shape on the glass.</p>
+<p>"Nearly there," he whispered. "Nearly, nearly there."</p>
+<p>Up close, the space station was much bigger than it looked from far away. It was silver and shiny, with long flat wings that caught the sunlight. It hummed softly, like a fridge. A very big fridge, floating in space.</p>
+<p>But between your rocket and the station, there was a problem. Lots of problems, actually.</p>
+<p>There was a sock. There was a spoon. There was a glove, waving slowly at nobody. There was a toothbrush, a teapot, and a rubber duck going round and round and round.</p>
+<p>"What is all that?" you asked.</p>
+<p>"Space junk," said Pip. "Things people dropped. When you drop something in space, it doesn't fall down. It just floats about forever, getting in everybody's way."</p>
+<p>He frowned at the duck.</p>
+<p>"That one keeps looking at me."</p>
+<p>If the rocket bumped into the junk, it might get a dent. Or worse, a teapot stuck on its nose.</p>
+<p>Then Pip gasped. "Look! Down there, between the sock and the teapot!"</p>
+<p>Something tiny was twinkling. A bit further on, there was another one. And another.</p>
+<p>"Fallen stars," said Pip. "From the hole in the sack! The thief came this way. They zigzagged right through all this junk to get to the station. And every time the sack bumped into something, a star fell out. <em>Clink.</em>"</p>
+<p>He pressed his face back to the window.</p>
+<p>"That's the thief's trail. And those poor stars are all alone out there. They must be freezing."</p>
+<p>At the end of the junk, on the side of the station, there was a round door with a big handle. Above it, someone had painted in friendly letters: DOCKING DOOR. PLEASE KNOCK.</p>
+<p>Pip pulled a crumpled map out from under his seat and smoothed it flat.</p>
+<p>"Every good rocket has a map," he said. "Steer us through the junk to that door. No bumping. Up, down, left and right only. Rockets can't fly wiggly-diagonal. It makes them dizzy."</p>
+<div class="mission"><svg class="mstar" viewBox="0 0 100 100"><use href="#star"/></svg><span class="mlabel">Mission time!</span>Steer the rocket through the space junk to the docking door.</div>
+<p class="brk kwn" aria-hidden="true">&#9734;</p>
+<p class="note"><span>Grown-up note</span>Once the rocket is docked</p>
+<p>The rocket slid up to the door with a gentle <em>bonk</em>. It was a friendly bonk, like a high five.</p>
+<p>Pip opened the rocket window and leaned out. He grabbed the floating spoon and used it like a fishing net. One by one, he scooped up every fallen star from the trail and tucked them in with the others.</p>
+<p>"Five more!" he said. "That makes thirteen stars we've saved. Thirteen!"</p>
+<p>The new stars were shivering. Pip gave each one a cuddle until it stopped. Then he gave the spoon back to space, because it wasn't his.</p>
+<p>He turned to you. His eyes were shining.</p>
+<p>"Star Keepers, we're about to go inside a real space station. What's the first thing you want to do when that door opens?"</p>
+<p class="note"><span>Grown-up note</span>Pause here so your Star Keeper can tell Pip the first thing they'd do inside.</p>
+<p>"<span class="blank"></span>," said Pip, nodding. "Good plan. I'm going to do a floating somersault. Maybe two."</p>
+<p>You knocked on the docking door. Three times, because that's polite.</p>
+<p>Nobody answered.</p>
+<p>Then, from deep inside, you heard something. Not big boots going <em>thump, thump, thump</em>. It was a soft, shuffly sound, like someone in fluffy socks.</p>
+<p>The big handle began to turn.</p>
+<p>Pip hid behind your thumb.</p>
+<p>"Whoever it is," he whispered, "I hope they like stars."</p>
+<div class="pb"></div>
+<header class="chap kwn"><svg class="vig" viewBox="0 0 120 100"><use href="#moon"/></svg><div><div class="chap-num">Chapter 7</div><h2 class="chap-title">The Lady in the Yellow Window</h2></div></header>
+<p class="dropcap">The door swung open with a sleepy <em>whoosh</em>.</p>
+<p>A woman was floating there, upside down. She had a stripy jumper, fluffy socks, and hair that stuck straight up in every direction, because in space, hair doesn't know which way is down. In one hand she held a mug with a lid on it. In the other, she held a notebook with a pencil tied on with string.</p>
+<p>She looked at the rocket. She looked at you. She looked at Pip.</p>
+<p>Then she let go of the notebook. It didn't fall. It just floated away.</p>
+<p>"Visitors!" she said. "Real visitors! Nobody ever visits me. Well, once a pigeon got very lost. But it didn't stay for tea."</p>
+<p>She tried to flip herself the right way up. It took three goes.</p>
+<p>"Come in, come in! Mind the duck."</p>
+<p>Inside, the station was warm and cosy and a little bit messy. Everything floated: some crayons, a sock, a slice of toast with the jam side up. Along one wall there was a big round window. It was the window with the warm yellow light, the one you saw from the rocket.</p>
+<p>"This is where I count the stars," she said. "Every night before bed. One, two, three, all the way to the end. It helps me fall asleep. Like counting sheep, but shinier."</p>
+<p>Then her smile went a bit wobbly.</p>
+<p>"But something's wrong. Every night, the number gets smaller. I thought I was just getting bad at counting."</p>
+<p>Pip stepped forward. That was very brave for someone so small.</p>
+<p>"You're not bad at counting," he said. "Someone is stealing the stars. I was one of them, until I fell out of the sack. These are my Star Keepers. We followed the thief all the way here."</p>
+<p>The astronaut's mouth fell open. Her mug floated off on its own.</p>
+<p>"A star thief? On MY station?" She shook her head. "Then you'd better stay. I've got lots of questions. And lots of biscuits."</p>
+<p>She held out her hand to shake. Pip shook one of her fingers.</p>
+<p>"I'm Pip," he said. "What's your name?"</p>
+<p>The astronaut opened her mouth. Then she closed it again. She looked down at the front of her jumper. There was a little rectangle there, with nothing on it.</p>
+<p>"Ah," she said. "That's a bit embarrassing. My name badge came unstuck ages ago and floated out of the rubbish hatch. And up here, there's a rule. You can't give yourself a name. Somebody else has to do it."</p>
+<p>"That's not a rule," said Pip.</p>
+<p>"It is on this station," said the astronaut. "And nobody's visited for so long that I've just been... the astronaut."</p>
+<p>She looked at you, hopeful.</p>
+<p>"Please make me a new badge. With a name on it. And a picture, so I remember what I look like when I'm the right way up."</p>
+<div class="mission"><svg class="mstar" viewBox="0 0 100 100"><use href="#star"/></svg><span class="mlabel">Mission time!</span>Draw the astronaut and give her a name on her new badge.</div>
+<p class="brk kwn" aria-hidden="true">&#9734;</p>
+<p class="note"><span>Grown-up note</span>Once the badge is ready</p>
+<p>The astronaut held her new badge in both hands, very carefully, like it was made of glass.</p>
+<p>"Read it to me," she whispered. "Please. Out loud."</p>
+<p class="note"><span>Grown-up note</span>Pause here so your Star Keeper can read the astronaut her new name.</p>
+<p>"Astronaut <span class="blank"></span>," she said slowly. Then again, louder. "Astronaut <span class="blank"></span>!"</p>
+<p>She did a floating somersault. Then another one. Pip did one too, so she wouldn't be up there on her own.</p>
+<p>She stuck the badge on her jumper and patted it twice.</p>
+<p>"It's perfect. I'm keeping it forever. I'm going to tie it on with string, like my pencil, so it never floats away again."</p>
+<p>Then she yawned, floated over to the big round window, and looked out at the sky with the gaps in it.</p>
+<p>"Tomorrow, I'll show you something strange," she said. "Last night, while I was asleep, all the lights in the station went out. And I woke up to a funny sound."</p>
+<p>She looked at Pip.</p>
+<p>"<em>Clink. Clink. Clink.</em>"</p>
+<div class="pb"></div>
+<header class="chap kwn"><svg class="vig" viewBox="0 0 120 100"><use href="#planet"/></svg><div><div class="chap-num">Chapter 8</div><h2 class="chap-title">The Light Board</h2></div></header>
+<p class="dropcap">In the morning, Astronaut <span class="blank"></span> floated into the kitchen and gave everybody a pancake.</p>
+<p>The pancakes floated off before anyone could take a bite. Pip chased his round the room twice and finally caught it with his face.</p>
+<p>"Space breakfast," said the astronaut, "is mostly chasing."</p>
+<p>Then she got serious.</p>
+<p>"Here's the strange thing I told you about. Follow me. Stay close."</p>
+<p>She switched on a torch and led you down a long corridor. It was very dark. The only light was the little yellow circle from her torch, bobbing along the walls.</p>
+<p>At the end of the corridor, there was a board on the wall. It had sixteen little squares, four across and four down. Some of the squares had a picture tile in them: a rocket, a moon, a planet with rings and a comet with a long tail. Lots of the squares were empty. The rest of the tiles were floating around in the air.</p>
+<p>"This is the light board," said the astronaut. "It switches on every light in the station. But it only works when all the pictures are in the right places."</p>
+<p>"What are the right places?" asked Pip.</p>
+<p>"Every row needs one of each picture. One rocket, one moon, one planet and one comet. Every column too. And every little square of four." She tapped the board. "No picture twice in the same line. It's very fussy. Like my Auntie Brenda."</p>
+<p>She shone the torch down at the floor. In the dust, there was a big muddy mark. The edge of a very big boot.</p>
+<p>Pip went pale. Well, paler.</p>
+<p>"The thief was here," he whispered.</p>
+<p>"They must have climbed in through the rubbish hatch," said the astronaut. "They knocked the tiles off and turned all the lights out, so they could sneak about in the dark. I tried to put the tiles back. But I'm terrible at puzzles. I'm only good at counting."</p>
+<p>The torch flickered. The batteries were running out.</p>
+<p>"Quick, Star Keepers," said Pip. "Before we're stuck in the dark!"</p>
+<div class="mission"><svg class="mstar" viewBox="0 0 100 100"><use href="#star"/></svg><span class="mlabel">Mission time!</span>Put the pictures back on the light board so the station lights come on.</div>
+<p class="brk kwn" aria-hidden="true">&#9734;</p>
+<p class="note"><span>Grown-up note</span>Once the board is fixed</p>
+<p class="sfx">Click. Click. Click-click-click.</p>
+<p>All along the corridor, the lights came on one after another, like dominoes falling the other way.</p>
+<p>"Hooray!" shouted the astronaut and Pip together. They tried a floating high five and missed. They tried again and missed again. The third time, they got it.</p>
+<p>Now that it was bright, you could see more boot marks. They went all the way down the corridor to the big round window. And there they stopped.</p>
+<p>The astronaut floated over to the window and looked at it for a long time.</p>
+<p>"That's funny," she said. "The thief came all this way and didn't take anything from me. Not even one biscuit. They just came to my window and stood here."</p>
+<p>She looked out at the stars. Then she looked at you.</p>
+<p>"If you lived up here, all on your own, what would you count every night before bed?"</p>
+<p class="note"><span>Grown-up note</span>Pause here so your Star Keeper can say what they would count.</p>
+<p>"<span class="blank"></span>," said the astronaut. "Ooh. I like that. Maybe I'll start counting those too."</p>
+<p>That night, she counted the stars out loud, and you all counted with her. Pip counted with his points, and when he ran out of points, he borrowed yours.</p>
+<p>The number was smaller than yesterday.</p>
+<p>She closed her notebook with a little sigh.</p>
+<p>"Tomorrow I'll show you my night camera," she said. "It sits out on the station's wing and takes one photo of my window every night. If someone was in here last night, it will have seen them."</p>
+<div class="pb"></div>
+<header class="chap kwn"><svg class="vig" viewBox="0 0 120 100"><use href="#rocket"/></svg><div><div class="chap-num">Chapter 9</div><h2 class="chap-title">The Night Camera</h2></div></header>
+<p class="dropcap">Astronaut <span class="blank"></span> was waiting at the big round window when you floated in. She had a pencil behind each ear and a little box under her arm.</p>
+<p>"Morning, Star Keepers," she said. "Come and meet my night camera."</p>
+<p>She pointed out of the window. Right at the end of the station's long silver wing sat a small camera. It had one round glass eye, looking straight back at you.</p>
+<p>"Every night it takes one photo of my window," she said. "Just one. I like to see what I look like up here. Sometimes I look very clever. Sometimes I have jam on my nose."</p>
+<p>"And last night?" asked Pip.</p>
+<p>The astronaut opened the box. It was full of little pieces of card with wiggly edges.</p>
+<p>"That's last night's photo," she said. "My camera is very old and a bit silly. It prints every photo as a jigsaw. I think it's trying to give me something to do in the evenings."</p>
+<p>She gave the box a sad little shake. <em>Rattle, rattle.</em></p>
+<p>"I've never finished one. I'm terrible at puzzles, remember? I'm only good at counting."</p>
+<p>Pip peeked into the box. He saw a bit of yellow window. He saw a bit of dark sky. And he saw a bit of something long and dark and flappy.</p>
+<p>He went very still.</p>
+<p>"That's the coat," he whispered. "The thief is in this photo."</p>
+<p>The astronaut tipped the pieces into an envelope and sealed it with a gold star. Then she wrote a big <strong>2</strong> on the front.</p>
+<p>"Why the envelope?" asked Pip.</p>
+<p>"Important clues go in envelopes," said the astronaut. "Everybody knows that."</p>
+<p>"Do they?" said Pip.</p>
+<p>"They do now," said the astronaut.</p>
+<p class="note"><span>Grown-up note</span>Hand your Star Keeper Envelope 2 now.</p>
+<div class="mission"><svg class="mstar" viewBox="0 0 100 100"><use href="#star"/></svg><span class="mlabel">Mission time!</span>Put the night camera's photo back together and see who was at the window.</div>
+<p class="brk kwn" aria-hidden="true">&#9734;</p>
+<p class="note"><span>Grown-up note</span>Once the photo is finished</p>
+<p>For a long time, nobody said anything. Everybody just looked.</p>
+<p>There was the big round window, glowing a soft night-light yellow. At the back of the room, the astronaut was fast asleep in her floating sleeping bag, with one sock half off.</p>
+<p>And at the window, right up close to the glass, someone was standing.</p>
+<p>A long dark coat. Big boots. A lumpy sack over one shoulder, twinkling where the hole was. The hood was pulled down low, so you couldn't see a face. Only two round eyes, shining in the shadow, and a nose squashed flat against the glass.</p>
+<p>They weren't looking at the camera. They were looking up. At the stars.</p>
+<p>"They didn't take anything from me," said the astronaut softly. "They just stood at my window and looked at the sky. Like someone looking into a sweet shop with no pocket money."</p>
+<p>She was quiet for a moment.</p>
+<p>"You know what? Sometimes, when I'm counting, I get a funny feeling. Like someone is watching. Not in a scary way. More like someone at a party who wants to join in, but doesn't know how to ask."</p>
+<p>Pip looked at you. You looked at Pip.</p>
+<p>"Why would somebody sneak into a space station just to look out of a window at the stars?" he asked.</p>
+<p class="note"><span>Grown-up note</span>Pause here so your Star Keeper can tell Pip what they think.</p>
+<p>"Hmm," said Pip. "Maybe."</p>
+<p>He didn't sound sure. He sounded like he was thinking a very big think.</p>
+<p>At the bottom of the photo, a line of sparkly dots ran from the hole in the sack, across the floor and right off the edge of the picture.</p>
+<p>"Star dust!" said Pip. "When stars get squashed together in a sack, they rub off a bit of sparkle. Like crumbs. The thief is dropping star dust everywhere they go. That's the trail!"</p>
+<p>"But it goes right off the edge of my photo," said the astronaut. "And by now, that star dust will be invisible. Star dust always goes invisible after a day. Everybody knows that."</p>
+<p>"Everybody?" said Pip.</p>
+<p>"Everybody up here," said the astronaut. "But invisible doesn't mean gone. You just need the right kind of light. A blue one."</p>
+<p>She tapped the side of her nose.</p>
+<p>"Tomorrow, Star Keepers, I'll show you how to make one."</p>
+<div class="pb"></div>
+<header class="chap kwn"><svg class="vig" viewBox="0 0 120 100"><use href="#comet"/></svg><div><div class="chap-num">Chapter 10</div><h2 class="chap-title">The Invisible Footprints</h2></div></header>
+<p class="dropcap">"Right," said Astronaut <span class="blank"></span>, rubbing her hands together. "Who wants to make a magic torch?"</p>
+<p>Pip put up all five points.</p>
+<p>The astronaut floated to a cupboard and pulled out three things: a torch, a roll of sticky tape and a blue highlighter pen.</p>
+<p>Pip looked at them. Then he looked at her.</p>
+<p>"That's not magic," he said. "That's just stuff."</p>
+<p>"Most magic is just stuff," said the astronaut. "You put a bit of tape over the light and colour it blue. Then you do it again. And again. When you shine it in the dark, things that were hiding start to glow."</p>
+<p>"What kind of things?" asked Pip.</p>
+<p>"Star dust," said the astronaut. "The thief's star dust went invisible last night, but it's still there. Every time those big boots stepped somewhere, they left a footprint of it. Only a blue light can find them."</p>
+<p>She reached up and turned off the station lights. <em>Click.</em></p>
+<p>It was dark. Properly dark. The kind of dark where you can't see your own fingers.</p>
+<p>"Um," said a very small voice. "Is this scary-dark or cosy-dark?"</p>
+<p>"It's Star-Keeper-dark," said the astronaut. "That's the brave kind."</p>
+<p>Then she whispered, "Close your eyes. When you open them, your home is my station. The hallway is my corridor. The sofa is my control desk. And somewhere in the dark, the thief has left six footprints."</p>
+<div class="mission"><svg class="mstar" viewBox="0 0 100 100"><use href="#star"/></svg><span class="mlabel">Mission time!</span>Make a blue star-dust torch and follow the thief's invisible footprints.</div>
+<p class="brk kwn" aria-hidden="true">&#9734;</p>
+<p class="note"><span>Grown-up note</span>Once all six footprints are found</p>
+<p>You laid the footprints out in a line, from one dot to six dots. Every one had a glowing word on it, soft and silvery, like writing made of moonlight.</p>
+<p>Pip read them out, one at a time, very slowly.</p>
+<p>"WE. ARE. HIDDEN. BEHIND. THE. MOON."</p>
+<p>Nobody said anything for a moment.</p>
+<p>"That's not the thief talking," said Pip softly. "That's the stars. The stolen ones, in the sack. They've been writing in their own star dust, all the way along, hoping someone would find it."</p>
+<p>His points were trembling a little.</p>
+<p>"And someone did. You did."</p>
+<p>The astronaut floated over to her big round window and looked out at the Moon.</p>
+<p>"Behind the Moon," she said. "Nobody ever goes behind the Moon. It's the one place I can't see from my window."</p>
+<p>"Then that's where the thief is hiding," said Pip. "With the sack. With all the stars."</p>
+<p>He was quiet for a bit. Then he turned to you.</p>
+<p>"Star Keepers. When we find the thief, what should we say to them?"</p>
+<p class="note"><span>Grown-up note</span>Pause here so your Star Keeper can tell Pip what they'd say.</p>
+<p>"<span class="blank"></span>," said Pip. He nodded slowly. "Yes. I think that's exactly right."</p>
+<p>That night, everybody counted the stars together at the big round window. Pip counted the loudest.</p>
+<p>When it was time to go, Astronaut <span class="blank"></span> gave you a hug that floated you halfway across the room.</p>
+<p>"I'll stay here and keep counting," she said. "And when the number goes up again, even by one star, I'll know it was you."</p>
+<p>She patted her badge, the one with her new name on it.</p>
+<p>Pip climbed back into the rocket and buckled his pretend seatbelt. <em>Click.</em> Then he looked out at the big silver Moon, glowing quietly in the dark.</p>
+<p>"Next week," he said, "we go behind the Moon."</p>
+<div class="pb"></div>
+<section class="weekdiv"><svg viewBox="0 0 100 100"><use href="#star"/></svg><p class="wd-label">Week</p><p class="wd-num">3</p></section>
+<div class="pb"></div>
+<div class="pb"></div>
+<header class="chap kwn"><svg class="vig" viewBox="0 0 120 100"><use href="#planet2"/></svg><div><div class="chap-num">Chapter 11</div><h2 class="chap-title">Behind the Moon</h2></div></header>
+<p class="dropcap">The rocket zoomed away from the space station. Pip waved out of the back window until the station was just a tiny silver dot.</p>
+<p>On the dashboard sat a brand new radio. The astronaut had given it to you before you left. It was blue, with one big button and a little wobbly aerial.</p>
+<p><em>Crackle.</em> "Star Keepers? This is Astronaut <span class="blank"></span>. Can you hear me? Over."</p>
+<p>Pip pressed the button with both points. "We can hear you! Over!"</p>
+<p>He let go of the button. Then he pressed it again.</p>
+<p>"Over," he said. "I just like saying it. Over."</p>
+<p>The Moon got bigger and bigger. First it was the size of a plate. Then a table. Then it was so big you couldn't see the edges any more, just grey hills and round holes called craters, like someone had poked it all over with a giant finger.</p>
+<p>The rocket swooped round the side.</p>
+<p>And everything went dark.</p>
+<p>"Where did the light go?" whispered Pip.</p>
+<p><em>Crackle.</em> "You're on the far side now," said the astronaut. "The side of the Moon that never looks at Earth. It's the quietest, darkest place there is. Nobody ever goes there. Over."</p>
+<p>"Somebody does," said Pip. "Look!"</p>
+<p>Down below, in the dark, little lights were blinking. Rows and rows of them, like fairy lights. Some were round. Some were the shape of stars and rockets.</p>
+<p>"Landing lights," said the astronaut. "They tell rockets where it's safe to land. But they're very old, and some of them have gone out. Over."</p>
+<p>Pip squinted. Some rows of lights went <em>blink, blink, blink,</em> and then stopped, with a dark gap at the end.</p>
+<p>"If we pick the wrong spot, we'll land in a crater," he said. "Upside down. With our legs in the air."</p>
+<p><em>Crackle.</em> "Landing lights always blink in a pattern," said the astronaut. "Work out what comes next and the lights will show you the way down. And look at the gold row. That one tells you which landing pad to use. Over."</p>
+<div class="mission"><svg class="mstar" viewBox="0 0 100 100"><use href="#star"/></svg><span class="mlabel">Mission time!</span>Find the missing light at the end of each row so the rocket can land.</div>
+<p class="brk kwn" aria-hidden="true">&#9734;</p>
+<p class="note"><span>Grown-up note</span>Once the lights are fixed</p>
+<p class="sfx">Blink, blink, blink, BLINK!</p>
+<p>All the rows lit up at once. The gold row shone brightest of all, and it pointed straight at one round landing pad with a number painted on it.</p>
+<p>The rocket wobbled down and landed with a soft <em>pff</em>, right in the middle. A puff of grey Moon dust floated up all around you.</p>
+<p>Pip climbed out first. He bounced. He bounced again, higher.</p>
+<p>"Everything's bouncy on the Moon!" he said, and did it three more times just to make sure.</p>
+<p>Then he stopped bouncing.</p>
+<p class="kwn">Right next to the landing pad, in the side of a big crater, there was a round door. It was small and wonky, made of old bits of metal, and someone had painted it dark blue. On the front hung a big padlock with three number wheels. Above the door was a sign in wobbly letters:</p>
+<p>KEEP OUT. (PLEASE.)</p>
+<p>Under the padlock, someone had scratched three little pictures into the metal: a Moon, a boot and a rocket.</p>
+<p>"The thief's hideout," breathed Pip. "And the thief's lock."</p>
+<p><em>Crackle.</em> "People always pick numbers they see every day," said the astronaut. "So the Moon number is probably the landing pad where the thief parks every night. Over."</p>
+<p class="note"><span>Grown-up note</span>Write the landing pad number in the Moon box on your lock card.</p>
+<p>Pip looked back at the landing lights, all twinkling away in the dark. They were very pretty. Someone had made them carefully, one by one.</p>
+<p>"That's funny," he said. "Who would put pretty lights in a place where nobody ever comes?"</p>
+<p class="note"><span>Grown-up note</span>Pause here so your Star Keeper can tell Pip what they think.</p>
+<p>"Maybe," said Pip quietly. "Maybe."</p>
+<div class="pb"></div>
+<header class="chap kwn"><svg class="vig" viewBox="0 0 120 100"><use href="#star"/></svg><div><div class="chap-num">Chapter 12</div><h2 class="chap-title">The Moon Friends</h2></div></header>
+<p class="dropcap">The next morning was still dark. On the far side of the Moon, it's nearly always dark.</p>
+<p>Pip had been up for ages, bouncing round the landing pad.</p>
+<p>"Star Keepers!" he called. "Come and see! There are people here!"</p>
+<p>You hurried over, which on the Moon means you bounced over.</p>
+<p>Next to the hideout door, in a round flat crater, sat a circle of little figures. Pip was right. They did look like people, at first.</p>
+<p>But they weren't people. They were rocks.</p>
+<p>Someone had piled grey Moon rocks on top of each other to make little bodies. Each one had two pebbles for eyes. One had a twig for an arm. One had a bottle cap on its head, like a hat. They were all sitting in a circle round a flat stone, and on the stone were tiny cups made of more bottle caps, and a teapot made of a very round rock.</p>
+<p>It was a tea party. A rock tea party.</p>
+<p>Pip waved. "Hello!"</p>
+<p>The rocks didn't wave back. Rocks are not very good at waving.</p>
+<p class="kwn">In the dust, someone had scratched two words with a stick:</p>
+<p>MY FRIENDS</p>
+<p><em>Crackle.</em> The radio in your pocket fizzed. "Star Keepers? What can you see? Over."</p>
+<p>Pip told the astronaut everything. The circle. The pebble eyes. The cups. The sign.</p>
+<p>For a while, the radio was quiet.</p>
+<p><em>Crackle.</em> "Oh," said the astronaut at last, very softly. "That's the saddest tea party I've ever heard of. Over."</p>
+<p>Pip walked round the circle and counted. "One, two, three, four, five, six friends." Then he stopped.</p>
+<p>There was a gap. One place in the circle had a cup and a plate, but nobody sitting there.</p>
+<p>"Somebody's missing," said Pip. "Every party needs one more friend. I think we should make one."</p>
+<div class="mission"><svg class="mstar" viewBox="0 0 100 100"><use href="#star"/></svg><span class="mlabel">Mission time!</span>Make a new Moon friend from clay and sit it in the empty place on your Moon friends card.</div>
+<p class="brk kwn" aria-hidden="true">&#9734;</p>
+<p class="note"><span>Grown-up note</span>Once the Moon friend is made</p>
+<p>You put your Moon friend in the empty place, very carefully, right next to the teapot.</p>
+<p>Pip walked all the way round it. He looked at it from the front. He looked at it from the back. He even lay down on the dust and looked at it from underneath.</p>
+<p>"Oh, I like this one," he said. "This one's my favourite. Don't tell the rocks."</p>
+<p>He leaned in close to it, like he was being introduced.</p>
+<p>"What's its name? And what is it good at?"</p>
+<p class="note"><span>Grown-up note</span>Pause here so your Star Keeper can tell Pip their Moon friend's name and what it's good at.</p>
+<p>"<span class="blank"></span>," said Pip. "Hello, <span class="blank"></span>. Welcome to the party."</p>
+<p>Now the circle was full. Seven friends, round a rock teapot, on the dark side of the Moon.</p>
+<p>Pip sat down in the dust next to them. He didn't bounce. He didn't say anything for a long time.</p>
+<p>"Star Keepers," he said at last. "I've been thinking a big think. Ever since the photo from the night camera."</p>
+<p>He looked at the sign. MY FRIENDS.</p>
+<p>"I don't think the thief is a baddie. I think the thief is lonely. Really, really lonely. You don't make friends out of rocks unless you haven't got any other friends."</p>
+<p><em>Crackle.</em> "I think you might be right, Pip," said the astronaut. "Over."</p>
+<p>Pip stood up and brushed the dust off his points.</p>
+<p>"Being lonely doesn't make it OK to take the stars," he said. "They still need to go home. But maybe when we find the thief, we should be kind."</p>
+<p>Then he spotted something in the dust behind the tea party. Boot prints. Big ones. Lots of them, winding away round the craters.</p>
+<p>"Tomorrow," said Pip, "we follow those."</p>
+<div class="pb"></div>
+<header class="chap kwn"><svg class="vig" viewBox="0 0 120 100"><use href="#moon"/></svg><div><div class="chap-num">Chapter 13</div><h2 class="chap-title">The Safe Path</h2></div></header>
+<p class="dropcap">Pip was standing at the edge of the landing pad, staring at the ground.</p>
+<p>"Look at all these boot prints," he said. "They go everywhere."</p>
+<p>He was right. Three wiggly paths of boot prints wandered away from the landing pad. They curled round the craters and all ended up at the same place: the little blue door with the padlock.</p>
+<p>"Easy," said Pip. "We'll just take the short one."</p>
+<p>He hopped onto the shortest path. <em>Hop.</em> <em>Hop.</em> <em>Squish.</em></p>
+<p>He sank. Right down to his middle, in soft grey dust.</p>
+<p>"Help!" he squeaked. "It's like jumping into a bag of flour!"</p>
+<p>You pulled him out by one point. He sneezed a cloud of Moon dust.</p>
+<p><em>Crackle.</em> "Careful!" said the astronaut. "Some craters are full of deep, soft dust. Wobbly craters. Step in one and you sink. Over."</p>
+<p>"Now she tells us," said Pip, shaking dust out of his ears.</p>
+<p>He looked at the three paths again, more carefully this time.</p>
+<p>"The thief walks to that door every single night," he said. "I bet they know the one safe path that doesn't touch any wobbly craters. And look at the lock!"</p>
+<p>On the padlock, next to the boot picture, there was the second number wheel.</p>
+<p><em>Crackle.</em> "Moon-steps," said the astronaut. "That's my guess. A Moon-step is one big bouncy step. I bet the boot number is how many Moon-steps it is from the landing pad to the door, along the safe path. Over."</p>
+<p>"But how do we count them without sinking?" asked Pip.</p>
+<p>You had an idea. You had a piece of silver string in your pocket.</p>
+<div class="mission"><svg class="mstar" viewBox="0 0 100 100"><use href="#star"/></svg><span class="mlabel">Mission time!</span>Find the thief's safe path, then measure it with your string to find the boot number.</div>
+<p class="brk kwn" aria-hidden="true">&#9734;</p>
+<p class="note"><span>Grown-up note</span>Once the path is measured</p>
+<p>"That many Moon-steps!" said Pip. "Exactly that many. Not one more, not one less."</p>
+<p class="note"><span>Grown-up note</span>Write the number of Moon-steps in the boot box on your lock card.</p>
+<p>Pip walked the safe path himself, just to check. He counted every bouncy step out loud. And when he got to the door, he had the same number. He did a little cheer, which made him bounce, which made him lose count, so he didn't do it again.</p>
+<p>Then he looked down at his feet.</p>
+<p>He was standing in a boot print. It was much bigger than him. And next to it was another one. And another, and another, going there and back, and there and back.</p>
+<p>"Star Keepers," he said slowly. "Look. There's only one kind of boot print. Only one person ever walks here. All by themselves."</p>
+<p>You looked. He was right. Hundreds and hundreds of boot prints, all the same size. No little ones. No different ones. Nobody walking next to them.</p>
+<p><em>Crackle.</em> "Every single night," said the astronaut quietly. "There and back. Over."</p>
+<p>Pip was quiet for a moment.</p>
+<p>"If you walked the same path every night, all on your own, what would you think about?"</p>
+<p class="note"><span>Grown-up note</span>Pause here so your Star Keeper can tell Pip what they would think about.</p>
+<p>"<span class="blank"></span>," said Pip softly. "Yes. I think the thief thinks about that too."</p>
+<p>He looked at the lock card. Two boxes were filled in now. Only the rocket box was still empty.</p>
+<p>"One more number," he said. "We're so close."</p>
+<p><em>Crackle.</em> "Leave that one to me," said the astronaut. "I think I've seen something. But I can't say it on the radio. Over and out."</p>
+<div class="pb"></div>
+<header class="chap kwn"><svg class="vig" viewBox="0 0 120 100"><use href="#planet"/></svg><div><div class="chap-num">Chapter 14</div><h2 class="chap-title">A Message from the Station</h2></div></header>
+<p class="dropcap">You were sitting by the rocket, waiting. The radio had been quiet all morning.</p>
+<p>Pip kept tapping it.</p>
+<p>"Hello? Astronaut? Hellooo? Over? Over?"</p>
+<p>Nothing. Just a fizzy hiss, like a fizzy drink that's been left open.</p>
+<p>"What if she's forgotten us?" said Pip.</p>
+<p><em>Crackle.</em> "I haven't forgotten you," said the astronaut. "I'm being careful. Over."</p>
+<p>"Careful of what?" asked Pip.</p>
+<p><em>Crackle.</em> "Of the radio. The thief has a radio too, I think. I hear funny little noises on it at night. Humming, and once a sneeze. If I say the last number out loud, the thief might hear it and change the lock. So I'm sending it a different way. Look up. Over."</p>
+<p>You looked up.</p>
+<p>Something tiny was zooming across the sky. It was a little rocket, no bigger than a pencil case. It whizzed round the Moon, did a loop-the-loop for no reason at all, and landed in the dust next to your feet with a <em>plop</em>.</p>
+<p>On its side were painted the words SPACE POST.</p>
+<p>Pip opened the little hatch. Inside was an envelope, sealed with a gold star. On the front was a big <strong>3</strong>.</p>
+<p class="note"><span>Grown-up note</span>Hand your Star Keeper Envelope 3 now.</p>
+<p>Pip opened it, very carefully, and pulled out a card. It was covered in little pictures: rockets, moons, comets, planets with rings.</p>
+<p>"Star code!" he gasped. "My star code! How does she know star code?"</p>
+<p><em>Crackle.</em> "Everybody up here knows star code," said the astronaut. "Everybody knows that. Over."</p>
+<p>"I'm going to stop asking," said Pip.</p>
+<p>He looked at the pictures. Then he looked at you.</p>
+<p>"You've still got the star wheel, haven't you? Turn it the right way, and these pictures will turn back into words."</p>
+<div class="mission"><svg class="mstar" viewBox="0 0 100 100"><use href="#star"/></svg><span class="mlabel">Mission time!</span>Use the star wheel to decode the astronaut's message and find the rocket number.</div>
+<p class="brk kwn" aria-hidden="true">&#9734;</p>
+<p class="note"><span>Grown-up note</span>After decoding</p>
+<p>"The rocket number!" said Pip. "That's the last one!"</p>
+<p class="note"><span>Grown-up note</span>Write the rocket number in the rocket box on your lock card.</p>
+<p><em>Crackle.</em> "I saw the thief's rocket go past my window once," said the astronaut. "It had that number painted on the side, big and wobbly. Over."</p>
+<p>Then her voice went softer.</p>
+<p>"And there's something else. Something I haven't told anybody. Every night, when I'm counting, I see a tiny wave. Right out there in the dark. A little hand, waving at my window. I used to think it was a comet."</p>
+<p>She paused.</p>
+<p>"Once, I waved back. And the next night, the wave was twice as big. Over."</p>
+<p>Pip didn't say anything. He just held the lock card very tightly.</p>
+<p>"The thief waves at her," he whispered to you. "Every night."</p>
+<p>He looked at the three boxes. Moon, boot and rocket. All three were full now.</p>
+<p>"What would you say to the thief," asked Pip, "if you saw that little wave too?"</p>
+<p class="note"><span>Grown-up note</span>Pause here so your Star Keeper can tell Pip what they'd say.</p>
+<p>"<span class="blank"></span>," said Pip. "I think they would like that very much."</p>
+<p>He hopped up to the little blue door and looked at the padlock. Then he frowned.</p>
+<p>"Uh oh. We've got all three numbers. But which one goes first?"</p>
+<p>You looked at the lock. You looked at the card. There was no clue at all.</p>
+<p><em>Crackle.</em> "If I were the thief," said the astronaut, "I'd forget the order all the time. So I'd write it down somewhere close by. Somewhere dark, where nobody else would look. Over."</p>
+<p>Pip looked at the dark crater in front of the door. It was so dark you couldn't see the bottom.</p>
+<p>"Tomorrow," he said, and gulped. "Tomorrow, we go down there."</p>
+<div class="pb"></div>
+<header class="chap kwn"><svg class="vig" viewBox="0 0 120 100"><use href="#rocket"/></svg><div><div class="chap-num">Chapter 15</div><h2 class="chap-title">The Hideout</h2></div></header>
+<p class="dropcap">The crater in front of the little blue door was the darkest place you had ever seen.</p>
+<p>It was darker than under the bed. Darker than the back of the cupboard. Darker than the inside of your eyelids.</p>
+<p>Pip stood right at the edge and peered down.</p>
+<p>"It's not scary-dark," he whispered. "It's Star-Keeper-dark. That's the brave kind. The astronaut said so."</p>
+<p>He didn't move.</p>
+<p>"You can go first though," he added.</p>
+<p><em>Crackle.</em> "Star Keepers?" said the astronaut. "Do you have all three numbers? Over."</p>
+<p>"Yes!" said Pip. "Moon, boot and rocket. But we don't know which order they go in."</p>
+<p><em>Crackle.</em> "Look at the walls of the crater," said the astronaut. "If the thief wrote the order down, they wrote it in the only ink they have. Over."</p>
+<p>Pip's eyes went wide. "Star dust! From the sack! And star dust goes invisible after a day. Which means..."</p>
+<p>He spun round to face you.</p>
+<p>"Have you still got the blue torch?"</p>
+<p>You did. You had kept it safe, just in case. Because that's what Star Keepers do.</p>
+<p>"Then let's go," said Pip, and held on tight to your finger.</p>
+<div class="mission"><svg class="mstar" viewBox="0 0 100 100"><use href="#star"/></svg><span class="mlabel">Mission time!</span>Crawl into the dark crater, find the glowing order cards with your blue torch, and open the lock.</div>
+<p class="brk kwn" aria-hidden="true">&#9734;</p>
+<p class="note"><span>Grown-up note</span>Once the lock is open</p>
+<p class="sfx">Click.</p>
+<p>The padlock sprang open. The little blue door creaked, and swung, and opened.</p>
+<p>Inside, there was a sack.</p>
+<p>It was small and lumpy, with a hole in the bottom that someone had tried to mend with a sticky plaster. And it was going <em>clink, clink, clink</em>.</p>
+<p>Pip ran to it. He pulled open the string at the top and looked inside.</p>
+<p>"They're here," he whispered. "The stars! All of them!"</p>
+<p>They were squashed together and blinking in the sudden light, a bit dusty and very sleepy. Pip hugged as many as he could reach, which was about two.</p>
+<p>Then he noticed something else. Lying on top of the sack was a tiny note. It was folded up small, like his own letter had been, a long time ago. The writing was very wobbly.</p>
+<p>Pip read it out loud.</p>
+<p class="sfx">Please don't take them. They are the only light I have. Sorry. N.</p>
+<p>Nobody said anything.</p>
+<p>And then, from somewhere behind you, at the bottom of the dark crater, there was a sound.</p>
+<p>A sniffle.</p>
+<p>A small, wet, sad sniffle.</p>
+<p>Two round eyes opened in the darkness. They shone softly, like two little lamps.</p>
+<p>"Please," said a tiny voice.</p>
+<p>Pip went very still. He didn't hide behind your thumb this time. He stood right next to the sack, as tall as a small star can stand.</p>
+<p>He looked up at you.</p>
+<p>"Star Keepers," he whispered. "It's the thief. What should we do?"</p>
+<p class="note"><span>Grown-up note</span>Pause here so your Star Keeper can tell Pip what to do.</p>
+<p>Pip nodded slowly.</p>
+<p>"Yes," he said. "Let's do that."</p>
+<p>He turned towards the two shining eyes in the dark. He took a deep breath.</p>
+<p>"Hello," he said gently. "We're not here to shout. We just want to talk."</p>
+<p>The eyes blinked. Once. Twice.</p>
+<p>And very slowly, something began to come out of the dark.</p>
+<div class="pb"></div>
+<section class="weekdiv"><svg viewBox="0 0 100 100"><use href="#star"/></svg><p class="wd-label">Week</p><p class="wd-num">4</p></section>
+<div class="pb"></div>
+<div class="pb"></div>
+<header class="chap kwn"><svg class="vig" viewBox="0 0 120 100"><use href="#comet"/></svg><div><div class="chap-num">Chapter 16</div><h2 class="chap-title">Nox</h2></div></header>
+<p class="dropcap">Out of the dark came a long coat.</p>
+<p>Then a pair of big boots. <em>Thump. Thump.</em></p>
+<p>Then the coat stopped, and wobbled, and slid down to the floor in a heap. The boots fell over, one to the left and one to the right.</p>
+<p>And standing in the middle of it all was... someone very small.</p>
+<p>She was round and soft, about the size of a cat curled up asleep. She was the colour of the sky at midnight, a deep, velvety blue. She had two little ears that drooped down at the ends, and two enormous eyes that shone like lamps.</p>
+<p>She looked at you. Then she looked at the floor. Then she pulled the edge of the coat over her head, so only her eyes were peeping out.</p>
+<p>"Oh," said Pip. "You're <em>little</em>."</p>
+<p>The creature nodded under the coat.</p>
+<p>"But the big boots," said Pip. "And the long coat. And the <em>thump, thump, thump</em>!"</p>
+<p>The creature pointed a tiny paw at the boots. Then she pointed at the coat. Then she puffed herself up as big as she could and made a brave face. It wasn't very brave. It was quite wobbly.</p>
+<p>"You wore them to look big," said Pip slowly. "So you wouldn't feel scared."</p>
+<p>She nodded again. A tear rolled down her nose and dripped off the end.</p>
+<p>Pip tried to talk to her. "What's your name?" Nothing. "Where are you from?" Nothing. "Do you like biscuits?" A tiny shrug.</p>
+<p>"She's too shy," Pip whispered to you. "The words are stuck."</p>
+<p>Then the creature did something. She reached under the coat and pulled out a stack of little cards. They were dark blue on the back, with two tiny shining eyes on each one, just like hers. She put them on the floor in front of you and pushed them forward, very gently, with one paw.</p>
+<p>"Play?" she whispered.</p>
+<p class="note"><span>Grown-up note</span>The grown-up plays the creature's turns.</p>
+<div class="mission"><svg class="mstar" viewBox="0 0 100 100"><use href="#star"/></svg><span class="mlabel">Mission time!</span>Play the memory game with the shy creature.</div>
+<p class="brk kwn" aria-hidden="true">&#9734;</p>
+<p class="note"><span>Grown-up note</span>Once the game is over</p>
+<p>Halfway through the game, the creature laughed. It was the smallest laugh you have ever heard, like a tiny bell. She put her paw over her mouth, surprised at herself.</p>
+<p>By the end, the coat was off her head completely.</p>
+<p>"I made this game on my travels," she said quietly. "A picture of everything I saw. I play it every night. One hand against the other hand." She looked down. "My left hand always wins. It's not very fun."</p>
+<p>She took a big breath.</p>
+<p>"My name is Nox."</p>
+<p>"Hello, Nox," said Pip.</p>
+<p>"I come from a planet far, far away," said Nox. "Further than the Moon. Further than anything. And my planet has a sky with no stars in it. Not one. It's dark all the time. You can't see your own paws."</p>
+<p>Her ears drooped even lower.</p>
+<p>"One night I flew a long way and found your sky. It was so full of lights. I'd never seen anything so beautiful. So I took some. Just a few. Then a few more. I wanted my hideout to be bright. I wanted it not to be lonely."</p>
+<p>She looked at Pip, and her eyes filled up again.</p>
+<p>"And then one fell out of my sack. A little one. And I never saw him again."</p>
+<p>"That was me," said Pip.</p>
+<p>Nox gasped. "I'm so sorry. Were you scared?"</p>
+<p>"Very," said Pip. "It's horrible in the sack. Someone's point is always in your ear." Then he walked right up to her, and patted her paw. "But I'm all right now. I have Star Keepers."</p>
+<p>Nox looked at you with her big lamp eyes.</p>
+<p>Pip turned to you too.</p>
+<p>"Star Keepers. What should we do with the stars now?"</p>
+<p class="note"><span>Grown-up note</span>Pause here so your Star Keeper can tell Pip and Nox what to do.</p>
+<p>Nox listened. She nodded slowly.</p>
+<p>"That's fair," she whispered. "They belong in the sky."</p>
+<p>"And you," said Pip firmly, "don't belong in the dark."</p>
+<div class="pb"></div>
+<header class="chap kwn"><svg class="vig" viewBox="0 0 120 100"><use href="#planet2"/></svg><div><div class="chap-num">Chapter 17</div><h2 class="chap-title">Before the Sun Comes Up</h2></div></header>
+<p class="dropcap">"We have to put them back tonight," said Pip. "All of them."</p>
+<p>He was standing on top of the sack, pacing up and down. Nox sat next to him, holding the string at the top very tightly, so no more stars could fall out.</p>
+<p>"Why tonight?" asked Nox.</p>
+<p>"Because stars can only climb back into the sky while it's dark," said Pip. "Everybody knows that."</p>
+<p><em>Crackle.</em> "It's true," said the astronaut on the radio. "Everybody knows that. Over."</p>
+<p>Pip gave the radio a look.</p>
+<p>Then something happened at the edge of the Moon. A thin line of gold appeared. Then it got a bit fatter. Then a bit brighter.</p>
+<p>"Oh no," said Pip. "That's the Sun. It's starting to peek round the Moon. When it comes all the way up, the sky goes bright and the stars can't find their places."</p>
+<p>Nox's ears shot up. "How many stars can the rocket carry?"</p>
+<p>You looked inside the rocket. Four seats, and a snack cupboard.</p>
+<p>"Four at a time," said Pip. "So we need three trips. There and back, and there and back, and there. Before the Sun is up."</p>
+<p>Nox held up the sack. She held it out to you with both paws.</p>
+<p>"I'll hand them out," she said. "You fly. Please hurry."</p>
+<div class="mission"><svg class="mstar" viewBox="0 0 100 100"><use href="#star"/></svg><span class="mlabel">Mission time!</span>Race the Sun and carry all the stars back to the sky before sunrise.</div>
+<p class="brk kwn" aria-hidden="true">&#9734;</p>
+<p class="note"><span>Grown-up note</span>Once all the stars are back</p>
+<p>One by one, the stars climbed out of the rocket and floated up into the sky. Each one wriggled into its own little gap, like a jigsaw piece clicking into place.</p>
+<p>And then they started to shine.</p>
+<p>The gaps closed up. The sky's smile wasn't missing any teeth any more.</p>
+<p>Then Pip gave a shout. The thirteen stars you had rescued were still here! The eight from the house and the five from the trail. They had stayed with him all this time.</p>
+<p>So you lifted them up, one by one, and let them go. Each one flew off to find its own gap, until all thirteen were gone and the sky had them back.</p>
+<p><em>Crackle.</em> "Star Keepers!" The astronaut was shouting so loudly that the radio squeaked. "I'm at my window. I'm counting. And the number's going UP! It's going up and up and up! Over! Over! OVER!"</p>
+<p>Pip did a floating somersault for joy. You could hear the astronaut doing one too, because she bumped into something and said "Ow."</p>
+<p>Nox didn't do a somersault. She sat on the edge of the crater, very quietly, and looked up at all the stars, shining where they should be.</p>
+<p>"It's so beautiful," she said. "It's the most beautiful thing I've ever seen."</p>
+<p>Then she looked down at her paws.</p>
+<p>"But now I have to go home. And my sky will still be empty. Dark all day. Dark all night. Nobody to count with."</p>
+<p>She didn't cry. She just went very small, like a balloon losing its air.</p>
+<p>Pip sat down next to her. He didn't say anything for a while. Then he looked at you over the top of her head.</p>
+<p>"Star Keepers," he whispered, "what would make Nox's planet feel like home?"</p>
+<p class="note"><span>Grown-up note</span>Pause here so your Star Keeper can tell Pip what would make Nox's planet feel like home.</p>
+<p>"<span class="blank"></span>," said Pip. He nodded. "Yes. That would help a lot."</p>
+<p>Nox looked up. "Do you really think so?"</p>
+<p>"I know so," said Pip. "But first, we need to know what your planet looks like."</p>
+<p>Nox shook her head. "I don't know what it looks like. Nobody does. It's always been too dark to see."</p>
+<p>Pip's eyes went sparkly at the points.</p>
+<p>"Then," he said, "we'll have to imagine it."</p>
+<div class="pb"></div>
+<header class="chap kwn"><svg class="vig" viewBox="0 0 120 100"><use href="#star"/></svg><div><div class="chap-num">Chapter 18</div><h2 class="chap-title">A Home for Nox</h2></div></header>
+<p class="dropcap">"Tell us about your planet," said Pip. "Everything you know."</p>
+<p>Nox sat on the floor of the hideout with her paws in her lap. She thought hard.</p>
+<p>"It's round," she said. "I'm sure about that. Because if you walk long enough in one direction, you end up back at your house."</p>
+<p>"Good," said Pip. "What else?"</p>
+<p>"It's quiet. Really quiet. And soft underfoot, I think. And there's a smell, a bit like rain."</p>
+<p>"What does it look like?"</p>
+<p>Nox opened her mouth. Then she closed it again.</p>
+<p>"I don't know," she said in a very small voice. "I've lived there my whole life, and I don't know what my own home looks like. I've never seen it. Not once."</p>
+<p>Pip was quiet for a moment.</p>
+<p>"Then it's a planet nobody has ever seen," he said slowly. "Which means it could look like <em>anything</em>. It could have purple trees. Or a lake made of milkshake. Or houses shaped like teapots."</p>
+<p>Nox's ears lifted a tiny bit.</p>
+<p>"Could it really?"</p>
+<p>"Star Keepers are very good at imagining things," said Pip. "It's their best thing. Better than puzzles, even. They imagined me a whole body, once."</p>
+<p>He turned to you.</p>
+<p>"Will you make Nox's planet? So she knows what she's going home to?"</p>
+<div class="mission"><svg class="mstar" viewBox="0 0 100 100"><use href="#star"/></svg><span class="mlabel">Mission time!</span>Build Nox's planet out of clay and imagine everything that's on it.</div>
+<p class="brk kwn" aria-hidden="true">&#9734;</p>
+<p class="note"><span>Grown-up note</span>Once the planet is made</p>
+<p>Nox walked all the way round her planet. Slowly. Then slowly the other way. She touched every single thing on it, very gently, with one paw.</p>
+<p>"Is that what it looks like?" she whispered. "Really?"</p>
+<p>"It does now," said Pip.</p>
+<p>Nox picked up her planet and hugged it. Very carefully, so she didn't squash anything.</p>
+<p>"But it needs a name," said Pip. "A planet can't just be called 'the planet'. That's like a rocket being called 'the rocket'."</p>
+<p>Then he looked at you.</p>
+<p>"What's Nox's planet called?"</p>
+<p class="note"><span>Grown-up note</span>Pause here so your Star Keeper can tell Pip and Nox the name of the planet.</p>
+<p>"Planet <span class="blank"></span>," said Nox. She said it again, to taste it. "Planet <span class="blank"></span>. My home."</p>
+<p>She smiled. It was the first big smile you had seen on her. It went all the way up to her ears.</p>
+<p>Then it wobbled a little.</p>
+<p>"I want to go home now," she said. "I really do. But it will still be dark. I won't be able to see any of this."</p>
+<p>Pip went quiet. He looked out of the hideout door, up at the sky. He looked at it for a long time.</p>
+<p>"I might know someone who could help," he said at last. "My family."</p>
+<p>You turned to look at him. Pip had never talked about his family before. Not once.</p>
+<p>"I told you I come from far, far away," he said. "Further than the Moon. Further than the furthest thing you can think of, and then a bit more. I've been trying to remember where, all month. Every night, I look up. But I've forgotten the way."</p>
+<p>His points were tingling. You could see them, flickering a tiny bit at the ends, like a torch with a new battery.</p>
+<p>"But I'm starting to remember," he said. "Little things. Bits and pieces. And tomorrow I'm going to try something."</p>
+<p>He gave you a small, brave smile.</p>
+<p>"Tomorrow, Star Keepers, I want to go home."</p>
+<div class="pb"></div>
+<header class="chap kwn"><svg class="vig" viewBox="0 0 120 100"><use href="#moon"/></svg><div><div class="chap-num">Chapter 19</div><h2 class="chap-title">Pip's Way Home</h2></div></header>
+<p class="dropcap">Pip was sitting on the table when you woke up. He had his eyes shut tight and his points stuck out straight.</p>
+<p>"Shhh," he said. "I'm concentrating."</p>
+<p>He was very still. Then he puffed himself up, rounder and rounder, like he did once before, a long time ago. Nox covered her ears, just in case.</p>
+<p>He wiggled all five points at once and said a word in star code that sounded like a sneeze.</p>
+<p class="sfx">Pff-tinkle!</p>
+<p>There was a puff of silver star dust. It was much bigger than last time. When it cleared, an envelope was sitting on the table. It was sealed with a gold star, and on the front, in wobbly gold letters, it said <strong>4</strong>.</p>
+<p>"I did it!" said Pip. "I did it again! Bigger this time!"</p>
+<p class="note"><span>Grown-up note</span>Hand your Star Keeper Envelope 4 now.</p>
+<p>Inside was a map. It folded out bigger and bigger, until it covered the whole table. It was a map of the faraway sky, with eight groups of stars on it, each one with a letter.</p>
+<p>"One of those is home," said Pip. "I'm sure of it. But they all look a bit the same, and I was very small when I left."</p>
+<p>He closed his eyes again.</p>
+<p>"I remember some things," he said. "Little things. I've written them down."</p>
+<p>He held up a card with his memories on it.</p>
+<p>"Can you help me find it?"</p>
+<div class="mission"><svg class="mstar" viewBox="0 0 100 100"><use href="#star"/></svg><span class="mlabel">Mission time!</span>Use Pip's memories to find his home on the sky map.</div>
+<p class="brk kwn" aria-hidden="true">&#9734;</p>
+<p class="note"><span>Grown-up note</span>Once Pip's home is found</p>
+<p>"That's it," whispered Pip. "That's it! That's home!"</p>
+<p>He pressed his face against the map, right on the round group of stars with one in the middle.</p>
+<p>"It's called the Star Nursery," he said. "It's where baby stars are born. All of them. Every star in your sky started off there, tiny and wriggly. Even me."</p>
+<p>And then something wonderful happened.</p>
+<p>Pip began to glow.</p>
+<p>Not much, at first. Just a little shimmer at the tips of his points. Then a bit more. Then a soft, warm, golden light, all over, like a night-light switching on.</p>
+<p>"My shine!" he gasped. "My shine is coming back!"</p>
+<p>Nox clapped her paws.</p>
+<p>Everybody jumped into the rocket. Nox sat on your knee, holding her clay planet. The rocket flew further than it had ever flown. Past the Moon. Past the comets. Past the furthest thing you can think of, and then a bit more.</p>
+<p>And there it was. The Star Nursery. A great round cloud of light, full of baby stars wriggling and giggling and bumping into each other.</p>
+<p>In the middle was a big, warm, golden star. When she saw Pip, she shone so brightly that everybody had to squint.</p>
+<p>"Pip!" she cried. "My Pip!"</p>
+<p>"Mum!" said Pip.</p>
+<p>It was the biggest hug you have ever seen. It made everyone in the rocket feel warm, right down to their toes.</p>
+<p>When the hug was finished, Pip told her everything. The sack. The flowerpot. The Star Keepers. Nox.</p>
+<p>Pip's mum looked at Nox for a long time. Nox hid behind her planet.</p>
+<p>"A planet with no stars at all," said Pip's mum gently. "That won't do. We have lots of baby stars here who need a home, and someone kind to look after them."</p>
+<p>Nox peeked out.</p>
+<p>"Twelve of them can go with you, little one," said Pip's mum. "But baby stars need one more thing before they can shine. They need a shape. And deciding the shape is a job for Star Keepers."</p>
+<p>Pip looked at you, glowing all over.</p>
+<p>"What do you think my mum is like?" he asked.</p>
+<p class="note"><span>Grown-up note</span>Pause here so your Star Keeper can tell Pip what they think his mum is like.</p>
+<p>"<span class="blank"></span>," said Pip, beaming. "Yes. That's exactly what she's like."</p>
+<div class="pb"></div>
+<header class="chap kwn"><svg class="vig" viewBox="0 0 120 100"><use href="#planet"/></svg><div><div class="chap-num">Chapter 20</div><h2 class="chap-title">Star Keepers</h2></div></header>
+<p class="dropcap">Twelve baby stars were lined up in front of you. They were tiny and silver and very wriggly. One kept falling over. One kept giggling. One had fallen asleep.</p>
+<p>"They need a shape," said Pip. "A constellation. That's a picture made of stars, like a dot-to-dot in the sky. Every constellation is different, and every one is a little bit magic."</p>
+<p>"What shape should they be?" asked Nox.</p>
+<p>"That's up to the Star Keepers," said Pip's mum.</p>
+<p>Everybody looked at you.</p>
+<div class="mission"><svg class="mstar" viewBox="0 0 100 100"><use href="#star"/></svg><span class="mlabel">Mission time!</span>Give Nox's baby stars a shape in the sky, and give your constellation a name.</div>
+<p class="brk kwn" aria-hidden="true">&#9734;</p>
+<p class="note"><span>Grown-up note</span>Once the constellation is made</p>
+<p>The baby stars stopped wriggling. They floated up, one by one, into their places. And when the last one clicked in, they all lit up at once.</p>
+<p>Nox gasped. Her eyes were shining even brighter than the stars.</p>
+<p>"What's it called?" she whispered.</p>
+<p class="note"><span>Grown-up note</span>Pause here so your Star Keeper can tell Nox the name of her constellation.</p>
+<p>"<span class="blank"></span>," said Nox. "It's perfect. It's the most perfect thing anyone has ever made for me."</p>
+<p>Then she hugged you. It was a small, soft, velvety hug, and it went on for a long time.</p>
+<p>Nox flew home that night, with Planet <span class="blank"></span> in her paws and her very own constellation shining over her. For the first time ever, her planet wasn't dark. You could see everything you had imagined on it, all lit up in silver.</p>
+<p>"I'll count them every night," she called. "I'm going to be a Star Keeper too!"</p>
+<p><em>Crackle.</em> "Star Keepers?" said the astronaut. "I'm at my window. Every star is back. Every single one. And far, far away, I can see a little new one. Over."</p>
+<p>Then it was time to say goodbye to Pip.</p>
+<p>He floated in front of you, golden and bright. The brightest you had ever seen him.</p>
+<p>"I'm home now," he said. "I'm going to stay here and help look after the baby stars. But I want you to keep something for me."</p>
+<p>He pointed at the little body you had made him, all that time ago on the very first day. It was sitting on the rocket seat, empty now, like a coat he didn't need any more.</p>
+<p>"Keep that somewhere you can see it. Every night, look up. I'll be the one winking at you."</p>
+<p>Pip's mum shone so brightly that everyone had to close their eyes.</p>
+<p>"Star Keepers," she said. "You found a lost star. You followed a trail across the sky. You were brave in the dark, and kind to someone who was lonely. You put every star back where it belongs, and you gave a whole new sky to someone who had none."</p>
+<p>"From tonight, you are true Star Keepers. For ever."</p>
+<p class="note"><span>Grown-up note</span>Give each Star Keeper their medal now.</p>
+<p>When you opened your eyes, you were home. Your house creaked a little. The fridge hummed to itself.</p>
+<p>And this book, the one with your names and your drawings in it, was finished. It's yours now. Nobody else in the world has one quite like it.</p>
+<p>But there was one more thing. Lying by the door, there was a postcard. Its corner was a bit soggy, and it smelled of the sea.</p>
+<p class="note"><span>Grown-up note</span>Give your Star Keeper the postcard now.</p>
+<p>Something is waiting under the waves, Star Keepers. Imagine what it could be.</p>
+</template>
+<script>
+(function(){
+// page geometry per mode: wide pages for a two-page spread, tall narrow pages on phones
+const GEOM={spread:{pw:664,ph:950,pt:40,px:46}, single:{pw:500,ph:1075,pt:32,px:26}};
+let PW=640, PH=890;
+function setGeom(m){ const g=GEOM[m]; PW=g.pw; PH=g.ph;
+  for(const k in g) document.documentElement.style.setProperty('--'+k, g[k]+'px');
+  document.documentElement.style.setProperty('--z', g.pw/460); }
+const book3d=document.getElementById('book3d'), book=document.getElementById('book'), box=document.getElementById('bookbox');
+const prevB=document.getElementById('prev'), nextB=document.getElementById('next'), counter=document.getElementById('counter');
+const special={}; for(const el of document.getElementById('special').content.children) special[el.dataset.name]=el;
+const CORNERS=['planet','rocket','planet2','star'];
+
+// twinkling starfield
+(function(){const sky=document.getElementById('sky');let h='';for(let i=0;i<150;i++){const s=(Math.random()*2+0.8).toFixed(1);
+ h+=`<i style="left:${(Math.random()*100).toFixed(2)}%;top:${(Math.random()*100).toFixed(2)}%;width:${s}px;height:${s}px;--d:${(2.5+Math.random()*4).toFixed(1)}s;--dl:${(-Math.random()*6).toFixed(1)}s"></i>`;}sky.innerHTML=h;})();
+
+let pages=[], mode=null, leaves=[], pos=0, pageIdx=0, pagesBy={};
+
+function paginate(){
+  const meas=document.getElementById('measure'); meas.innerHTML='';
+  const out=[]; let cur;
+  const fresh=(cont)=>{cur=document.createElement('div');cur._cont=!!cont;cur.className='page story';cur.innerHTML='<div class="content"></div>';meas.appendChild(cur);out.push(cur);};
+  const C=()=>cur.firstChild, empty=()=>!C().firstElementChild;
+  const over=()=>C().scrollHeight>C().clientHeight+1;
+  function place(b,retry){
+    C().appendChild(b); if(!over()) return; b.remove();
+    if(b.classList.contains('split')) return split(b);
+    if(!empty() && !retry && splitP(b)) return;
+    if(empty()||retry){ if(!empty()) fresh(true); C().appendChild(b); if(over()) console.warn('Block taller than a page'); return; }
+    const carry=[]; while(C().children.length>1 && C().lastElementChild.classList.contains('kwn')){carry.unshift(C().lastElementChild);C().lastElementChild.remove();}
+    fresh(true); carry.forEach(x=>C().appendChild(x)); place(b,true);
+  }
+  // break a long paragraph between sentences so the page fills up (keeps >=2 lines on this page)
+  function splitP(b){
+    if(b.tagName!=='P' || b.className.replace(/dropcap|kwn/g,'').trim()) return false;
+    const h=b.innerHTML, cuts=[]; let depth=0, m; const re=/<(\/?)(em|strong)\b[^>]*>|[.!?]["”']? (?=\S)/g;
+    while((m=re.exec(h))){ if(m[0][0]==='<') depth+=m[1]?-1:1; else if(!depth) cuts.push(m.index+m[0].length); }
+    C().appendChild(b);
+    const lh=parseFloat(getComputedStyle(b).lineHeight)||26;
+    for(let n=cuts.length-1;n>=0;n--){ b.innerHTML=h.slice(0,cuts[n]).trimEnd();
+      if(!over()){ if(b.offsetHeight<lh*1.8) break;
+        const rest=b.cloneNode(false); rest.classList.remove('dropcap','kwn'); rest.classList.add('cont'); b.classList.add('pfirst');
+        rest.innerHTML=h.slice(cuts[n]); fresh(true); C().appendChild(rest); return true; } }
+    b.innerHTML=h; b.remove(); return false;
+  }
+  function split(b){
+    let part=b.cloneNode(false); C().appendChild(part);
+    for(const k of [...b.children]){
+      part.appendChild(k); if(!over()) continue;
+      if(part.children.length===1 && C().children.length===1) continue;
+      // try to keep the first sentences of this paragraph on the current page
+      const sents=k.innerHTML.split(/(?<=[.!?,]) (?=\S)/);
+      if(k.tagName==='P' && sents.length>1){
+        let n=sents.length-1;
+        for(;n>0;n--){ k.innerHTML=sents.slice(0,n).join(' '); if(!over()) break; }
+        if(n>0 && n>=2){ const rest=k.cloneNode(false); rest.innerHTML=sents.slice(n).join(' ');
+          fresh(true); part=b.cloneNode(false); part.classList.add('cont'); C().appendChild(part); part.appendChild(rest); continue; }
+        k.innerHTML=sents.join(' ');
+      }
+      k.remove(); const had=part.children.length>0; if(!had) part.remove();
+      fresh(true); part=b.cloneNode(false); if(had) part.classList.add('cont'); C().appendChild(part); part.appendChild(k);
+    }
+  }
+  fresh();
+  for(const n of document.getElementById('flow').content.children){
+    const b=n.cloneNode(true);
+    if(b.classList.contains('pb')){ if(!empty()) fresh(); continue; }
+    place(b,false);
+  }
+  if(empty()) { out.pop(); cur.remove(); }
+  // no lonely last lines: if an overflow page holds one short block, bring the previous block along
+  for(let i=1;i<out.length;i++){ const p=out[i], q=out[i-1], pc=p.firstChild, qc=q.firstChild;
+    if(!p._cont || pc.children.length!==1 || (pc.firstElementChild.offsetTop+pc.firstElementChild.offsetHeight-pc.offsetTop)>140 || qc.children.length<3) continue;
+    const last=qc.lastElementChild; if(last.classList.contains('split')||last.classList.contains('cont')||last.classList.contains('pfirst')) continue;
+    pc.insertBefore(last,pc.firstChild); if(pc.scrollHeight>pc.clientHeight+1) qc.appendChild(last); }
+  const list=[special.cover.cloneNode(true), special.endpaper.cloneNode(true), special.title.cloneNode(true)];
+  out.forEach(p=>list.push(p));
+  list.push(special.end.cloneNode(true));
+  if((list.length+1)%2) list.push(special.endpaper2.cloneNode(true));
+  list.push(special.back.cloneNode(true));
+  list.forEach((p,i)=>{ if(!p.classList.contains('story')) return;
+    const side=i%2?'l':'r', art=CORNERS[i%CORNERS.length];
+    p.insertAdjacentHTML('beforeend',`<svg class="tiny ${side}" viewBox="0 0 100 100"><use href="#star"/></svg><svg class="corner ${side}" viewBox="0 0 120 100"><use href="#${art}"/></svg><div class="foot">${i+1}</div>`);
+  });
+  meas.innerHTML='';
+  pages=list;
+}
+
+// Only leaves pos-2 .. pos+1 are displayed (and filled with content); the rest are display:none.
+// One leaf turns at a time; extra clicks/keys are queued in `want`, long jumps skip ahead instantly.
+const DUR=800, FAST=320;
+let busy=false, want=null, cur=null, pshadow=null;
+
+function rest(i){ const l=leaves[i], f=i<pos;
+  l.classList.toggle('flipped',f); l.classList.remove('turning');
+  l.style.zIndex = f ? (i+1) : (leaves.length-i); }
+function fill(l){ if(l._filled) return; l._filled=true; const [front,back]=l._src;
+  l.children[0].appendChild(front.cloneNode(true)); if(back) l.children[1].appendChild(back.cloneNode(true)); }
+function showWindow(){ leaves.forEach((l,i)=>{ const on=i>=pos-2 && i<=pos+1; if(on) fill(l); l.classList.toggle('off',!on); }); }
+function placeShadow(){
+  let left=0, w=PW;
+  if(mode==='spread'){ const L=leaves.length; if(pos===0) left=PW; else if(pos<L) w=2*PW; }
+  pshadow.style.left=left+'px'; pshadow.style.width=w+'px';
+}
+function cancelTurn(){ if(cur){ clearTimeout(cur.t); cur.l.removeEventListener('transitionend',cur.h); cur=null; } busy=false; want=null; }
+
+function build(){
+  const single = innerWidth<760 || innerWidth<innerHeight*0.9;
+  const newMode = single?'single':'spread';
+  if(newMode===mode && leaves.length) { fit(); return; }
+  cancelTurn();
+  const frac = pages.length>1 ? pageIdx/(pages.length-1) : 0;
+  setGeom(newMode);
+  if(!pagesBy[newMode]){ paginate(); pagesBy[newMode]=pages; }
+  pages=pagesBy[newMode]; pageIdx=Math.round(frac*(pages.length-1));
+  mode=newMode; book3d.className=mode+' notrans'; book3d.innerHTML=''; leaves=[];
+  pshadow=document.createElement('div'); pshadow.id='pshadow'; book3d.appendChild(pshadow);
+  const mk=(front,back)=>{const l=document.createElement('div');l.className='leaf off';l._src=[front,back];
+    const f=document.createElement('div');f.className='face front';l.appendChild(f);
+    const b=document.createElement('div');b.className='face back'+(back?'':' paper');l.appendChild(b);
+    book3d.appendChild(l);leaves.push(l);};
+  if(mode==='spread'){ for(let i=0;i<pages.length;i+=2) mk(pages[i],pages[i+1]); pos=Math.ceil(pageIdx/2); }
+  else { pages.forEach(p=>mk(p,null)); pos=pageIdx; }
+  pos=Math.min(pos,maxPos());
+  leaves.forEach((l,i)=>rest(i)); showWindow(); placeShadow();
+  book3d.style.width=(mode==='spread'?2*PW:PW)+'px';
+  update(); fit(); void book3d.offsetWidth; book3d.classList.remove('notrans');
+}
+function fit(){
+  const bw=mode==='spread'?2*PW:PW;
+  const nav=document.getElementById('nav');
+  const aw=innerWidth-32, ah=innerHeight-24-nav.offsetHeight-14-6;
+  const s=Math.max(0.1,Math.min(aw/bw, ah/PH));
+  box.style.width=bw*s+'px'; box.style.height=PH*s+'px'; book.style.transform=`scale(${s})`;
+}
+function maxPos(){ return mode==='spread'?leaves.length:leaves.length-1; }
+function update(){
+  const L=leaves.length, P=pages.length;
+  if(mode==='spread'){
+    book3d.style.transform = pos===0?`translateX(-${PW/2}px)`:pos===L?`translateX(${PW/2}px)`:'none';
+    pageIdx = pos===0?0:Math.min(2*pos-1,P-1);
+    counter.textContent = pos===0?'Cover':pos===L?'Back cover':`Pages ${2*pos} – ${2*pos+1} of ${P}`;
+  } else {
+    book3d.style.transform='none'; pageIdx=pos;
+    counter.textContent = pos===0?'Cover':pos===P-1?'Back cover':`Page ${pos+1} of ${P}`;
+  }
+  prevB.disabled=pos===0; nextB.disabled=pos>=maxPos();
+}
+function turn(dir){
+  if(!leaves.length) return;
+  want=Math.max(0,Math.min(maxPos(),(want===null?pos:want)+dir));
+  pump();
+}
+function jump(p){
+  book3d.classList.add('notrans'); pos=p;
+  leaves.forEach((l,i)=>rest(i)); showWindow(); placeShadow(); update();
+  void book3d.offsetWidth; book3d.classList.remove('notrans');
+}
+function pump(){
+  if(busy || want===null) return;
+  if(want===pos){ want=null; return; }
+  const dir=want>pos?1:-1;
+  if(Math.abs(want-pos)>2) jump(want-dir);           // long jump: skip ahead, animate only the last leaf
+  animate(dir, Math.abs(want-pos)>1?FAST:DUR);
+}
+function animate(dir,ms){
+  busy=true;
+  const i=dir>0?pos:pos-1, l=leaves[i];
+  pos+=dir; showWindow();
+  leaves.forEach((x,k)=>{ if(k!==i && !x.classList.contains('off')) rest(k); });
+  l.style.zIndex=leaves.length+5; l.style.setProperty('--dur',ms+'ms');
+  getComputedStyle(l).transform;                      // flush so the turn always animates
+  l.classList.add('turning'); l.classList.toggle('flipped',dir>0);
+  update();
+  const done=()=>{ if(!cur||cur.l!==l) return; clearTimeout(cur.t); l.removeEventListener('transitionend',cur.h); cur=null;
+    rest(i); placeShadow(); busy=false; pump(); };
+  const h=e=>{ if(e.target===l && e.propertyName==='transform') done(); };
+  cur={l,h,t:setTimeout(done,ms+120)}; l.addEventListener('transitionend',h);
+}
+
+nextB.onclick=()=>turn(1); prevB.onclick=()=>turn(-1);
+addEventListener('keydown',e=>{ if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown'){e.preventDefault();turn(1);} if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();turn(-1);} });
+let tx=null,ty=null;
+box.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY;},{passive:true});
+box.addEventListener('touchend',e=>{ if(tx===null) return; const dx=e.changedTouches[0].clientX-tx, dy=e.changedTouches[0].clientY-ty;
+  if(Math.abs(dx)>40 && Math.abs(dx)>Math.abs(dy)) turn(dx<0?1:-1); tx=null; });
+box.addEventListener('click',e=>{ const r=box.getBoundingClientRect(); turn(e.clientX>r.left+r.width/2?1:-1); });
+let rt; addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(build,120);});
+
+function start(){ pagesBy={}; mode=null; build(); }
+const fontsReady = document.fonts ? Promise.all(['500 20px Nunito','italic 500 20px Nunito','700 20px Nunito','800 20px Nunito','800 20px "Baloo 2"','600 20px "Baloo 2"'].map(f=>document.fonts.load(f).catch(()=>{}))) : Promise.resolve();
+let started=false;
+// if web fonts arrive after the 3s timeout, re-paginate once so nothing overflows
+fontsReady.then(()=>{ if(started) start(); });
+Promise.race([fontsReady, new Promise(r=>setTimeout(r,3000))]).then(()=>{started=true;start();});
+window.__book={get pages(){return pages}, get pos(){return pos}, get busy(){return busy}, get mode(){return mode}, turn};
+})();
+</script>
+</body>
+</html>

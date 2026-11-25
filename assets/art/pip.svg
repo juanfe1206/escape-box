@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 250" width="240" height="250" role="img" aria-label="Pip, a cheerful gold paper star">
+  <defs>
+    <linearGradient id="pip-gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff0c0"/>
+      <stop offset="0.55" stop-color="#f9c74f"/>
+      <stop offset="1" stop-color="#e6ab34"/>
+    </linearGradient>
+    <radialGradient id="pip-glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#f9c74f" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#f9c74f" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- glow -->
+  <circle cx="120" cy="128" r="118" fill="url(#pip-glow)"/>
+
+  <!-- paper star body -->
+  <path d="M144.7 91 Q210.4 95.6 160 138 Q175.8 201.9 120 167 Q64.2 201.9 80.1 138 Q29.6 95.6 95.3 91 Q120 30 144.7 91 Z" fill="url(#pip-gold)"/>
+
+  <!-- paper folds -->
+  <g stroke="#d99a2b" stroke-width="3" stroke-linecap="round" opacity="0.3">
+    <line x1="120" y1="125" x2="120" y2="52"/>
+    <line x1="120" y1="125" x2="182" y2="108"/>
+    <line x1="120" y1="125" x2="158" y2="180"/>
+    <line x1="120" y1="125" x2="82" y2="180"/>
+    <line x1="120" y1="125" x2="58" y2="108"/>
+  </g>
+
+  <!-- soft highlight -->
+  <path d="M95.3 91 Q120 30 144.7 91 Q128 78 110 82 Q98 86 95.3 91 Z" fill="#ffffff" opacity="0.5"/>
+  <!-- soft shade at the bottom tips -->
+  <path d="M80.1 138 Q64.2 201.9 120 167 Q175.8 201.9 160 138 Q140 160 120 160 Q100 160 80.1 138 Z" fill="#d99a2b" opacity="0.18"/>
+
+  <!-- face -->
+  <g>
+    <ellipse cx="101" cy="122" rx="8.5" ry="10" fill="#241463"/>
+    <ellipse cx="139" cy="122" rx="8.5" ry="10" fill="#241463"/>
+    <circle cx="103.8" cy="117.6" r="3.2" fill="#ffffff"/>
+    <circle cx="141.8" cy="117.6" r="3.2" fill="#ffffff"/>
+    <path d="M106 143 Q120 156 134 143" stroke="#241463" stroke-width="5" stroke-linecap="round" fill="none"/>
+    <circle cx="88" cy="137" r="8" fill="#f472a6" opacity="0.55"/>
+    <circle cx="152" cy="137" r="8" fill="#f472a6" opacity="0.55"/>
+  </g>
+
+  <!-- tiny sparkle by her side -->
+  <path d="M196 172 C 197 177 200 180 205 181 C 200 182 197 185 196 190 C 195 185 192 182 187 181 C 192 180 195 177 196 172 Z" fill="#5ce1d6" opacity="0.9"/>
+</svg>

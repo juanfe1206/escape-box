@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 280" width="280" height="280" role="img" aria-label="Gold banded planet">
+  <defs>
+    <radialGradient id="goldp-sphere" cx="0.35" cy="0.3" r="0.85">
+      <stop offset="0" stop-color="#fff0c0"/>
+      <stop offset="0.55" stop-color="#f9c74f"/>
+      <stop offset="1" stop-color="#d99a2b"/>
+    </radialGradient>
+    <clipPath id="goldp-clip">
+      <circle cx="140" cy="140" r="104"/>
+    </clipPath>
+    <radialGradient id="goldp-glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#f9c74f" stop-opacity="0.3"/>
+      <stop offset="1" stop-color="#f9c74f" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <circle cx="140" cy="140" r="132" fill="url(#goldp-glow)"/>
+  <circle cx="140" cy="140" r="104" fill="url(#goldp-sphere)"/>
+
+  <!-- soft curved bands, clipped to the sphere -->
+  <g clip-path="url(#goldp-clip)">
+    <path d="M20 76 Q140 52 260 76 L260 102 Q140 78 20 102 Z" fill="#e0a63a" opacity="0.55"/>
+    <path d="M20 118 Q140 96 260 118 L260 132 Q140 110 20 132 Z" fill="#fff0c0" opacity="0.5"/>
+    <path d="M20 152 Q140 132 260 152 L260 186 Q140 166 20 186 Z" fill="#e0a63a" opacity="0.5"/>
+    <path d="M20 204 Q140 188 260 204 L260 218 Q140 202 20 218 Z" fill="#fff0c0" opacity="0.4"/>
+    <!-- shadow side -->
+    <path d="M140 36 A104 104 0 0 1 140 244 A128 128 0 0 0 140 36 Z" fill="#b57c1e" opacity="0.3"/>
+  </g>
+
+  <!-- highlight -->
+  <ellipse cx="102" cy="96" rx="44" ry="34" fill="#ffffff" opacity="0.2" transform="rotate(-22 102 96)"/>
+</svg>

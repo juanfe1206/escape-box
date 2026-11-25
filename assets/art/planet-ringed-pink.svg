@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 320" width="380" height="320" role="img" aria-label="Pink planet with a gold ring">
+  <defs>
+    <radialGradient id="ringp-sphere" cx="0.36" cy="0.3" r="0.85">
+      <stop offset="0" stop-color="#ffb3d1"/>
+      <stop offset="0.55" stop-color="#f472a6"/>
+      <stop offset="1" stop-color="#cf4f8d"/>
+    </radialGradient>
+    <linearGradient id="ringp-ring" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#e0a63a"/>
+      <stop offset="0.5" stop-color="#ffe08a"/>
+      <stop offset="1" stop-color="#e0a63a"/>
+    </linearGradient>
+    <radialGradient id="ringp-glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#f472a6" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#f472a6" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- soft glow -->
+  <circle cx="190" cy="160" r="150" fill="url(#ringp-glow)"/>
+
+  <!-- ring: back half -->
+  <g transform="rotate(-16 190 160)">
+    <ellipse cx="190" cy="160" rx="172" ry="44" fill="none" stroke="url(#ringp-ring)" stroke-width="15"/>
+    <ellipse cx="190" cy="160" rx="172" ry="44" fill="none" stroke="#b8842a" stroke-width="4" opacity="0.35" transform="translate(0 7)"/>
+  </g>
+
+  <!-- planet -->
+  <circle cx="190" cy="160" r="112" fill="url(#ringp-sphere)"/>
+  <!-- swirl detail, like soft cloud bands -->
+  <g fill="#ffffff" opacity="0.09">
+    <ellipse cx="158" cy="112" rx="52" ry="26" transform="rotate(-18 158 112)"/>
+    <ellipse cx="228" cy="196" rx="66" ry="24" transform="rotate(-18 228 196)"/>
+    <circle cx="162" cy="150" r="20"/>
+  </g>
+  <!-- craters -->
+  <g fill="#e2588f" opacity="0.45">
+    <circle cx="128" cy="200" r="13"/>
+    <circle cx="242" cy="112" r="9"/>
+    <circle cx="214" cy="228" r="7"/>
+    <circle cx="112" cy="132" r="6"/>
+  </g>
+  <!-- terminator shadow -->
+  <path d="M190 48 A112 112 0 0 1 190 272 A132 132 0 0 0 190 48 Z" fill="#a83c74" opacity="0.28"/>
+  <!-- top-left highlight -->
+  <ellipse cx="150" cy="112" rx="40" ry="28" fill="#ffffff" opacity="0.12" transform="rotate(-22 150 112)"/>
+
+  <!-- ring: front half, drawn over the planet -->
+  <g transform="rotate(-16 190 160)">
+    <path d="M18 160 A172 44 0 0 0 362 160" fill="none" stroke="url(#ringp-ring)" stroke-width="15" stroke-linecap="round"/>
+    <path d="M18 160 A172 44 0 0 0 362 160" fill="none" stroke="#fff3cd" stroke-width="4" stroke-linecap="round" opacity="0.5" transform="translate(0 -5)"/>
+  </g>
+</svg>
